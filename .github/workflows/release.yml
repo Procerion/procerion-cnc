@@ -70,7 +70,8 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --draft --title "Procerion CNC ${GITHUB_REF_NAME#v}" --notes "CNC for Procerion as a package for Logic Studio: unpack the zip into Studio's packages folder (Extensions → My packages folder), or choose it in the installer."
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --title "Procerion CNC ${GITHUB_REF_NAME#v}" --notes "CNC for Procerion as a package for Logic Studio: unpack the zip into Studio's packages folder (Extensions → My packages folder), or choose it in the installer."
 
       - name: Keep the trial build
         if: github.event_name != 'push'
