@@ -4,9 +4,9 @@ version = 4
 
 [[package]]
 name = "ab_glyph"
-version = "0.2.32"
+version = "0.2.33"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "01c0457472c38ea5bd1c3b5ada5e368271cb550be7a4ca4a0b4634e9913f6cc2"
+checksum = "b197ad61b81eb8cd7e6feaab2e6c3bbca6c3a6f0ab37555c193658a7ff2bffe9"
 dependencies = [
  "ab_glyph_rasterizer",
  "owned_ttf_parser",
@@ -2668,9 +2668,9 @@ dependencies = [
 
 [[package]]
 name = "owned_ttf_parser"
-version = "0.25.1"
+version = "0.25.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "36820e9051aca1014ddc75770aab4d68bc1e9e632f0f5627c4086bc216fb583b"
+checksum = "9940e65afd456f5d960fb31337ddc19f3ab0d29683527145bde9b68d6a1cf17f"
 dependencies = [
  "ttf-parser",
 ]
@@ -2768,7 +2768,7 @@ checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
 [[package]]
 name = "plc-catalog"
 version = "0.1.0"
-source = "git+https://github.com/Procerion/procerion.git?tag=v0.999.324#cd5a2cd1c0aff5f2cc6cfa1a8a80415b60b91495"
+source = "git+https://github.com/Procerion/procerion.git?tag=v0.999.324#88a9f33262fc769aeded31b44140c32063739fcd"
 dependencies = [
  "procerion-i18n",
  "quick-xml 0.41.0",
@@ -2782,7 +2782,7 @@ dependencies = [
 [[package]]
 name = "plc-runtime-client"
 version = "0.1.0"
-source = "git+https://github.com/Procerion/procerion.git?tag=v0.999.324#cd5a2cd1c0aff5f2cc6cfa1a8a80415b60b91495"
+source = "git+https://github.com/Procerion/procerion.git?tag=v0.999.324#88a9f33262fc769aeded31b44140c32063739fcd"
 dependencies = [
  "procerion-i18n",
  "serde",
@@ -2794,7 +2794,7 @@ dependencies = [
 [[package]]
 name = "plc-studio"
 version = "0.999.324"
-source = "git+https://github.com/Procerion/procerion.git?tag=v0.999.324#cd5a2cd1c0aff5f2cc6cfa1a8a80415b60b91495"
+source = "git+https://github.com/Procerion/procerion.git?tag=v0.999.324#88a9f33262fc769aeded31b44140c32063739fcd"
 dependencies = [
  "eframe",
  "egui",
@@ -2940,7 +2940,7 @@ dependencies = [
 [[package]]
 name = "procerion-codegen"
 version = "0.1.0"
-source = "git+https://github.com/Procerion/procerion.git?tag=v0.999.324#cd5a2cd1c0aff5f2cc6cfa1a8a80415b60b91495"
+source = "git+https://github.com/Procerion/procerion.git?tag=v0.999.324#88a9f33262fc769aeded31b44140c32063739fcd"
 dependencies = [
  "procerion-i18n",
  "serde",
@@ -2955,12 +2955,12 @@ version = "0.1.0"
 [[package]]
 name = "procerion-help"
 version = "0.1.0"
-source = "git+https://github.com/Procerion/procerion.git?tag=v0.999.324#cd5a2cd1c0aff5f2cc6cfa1a8a80415b60b91495"
+source = "git+https://github.com/Procerion/procerion.git?tag=v0.999.324#88a9f33262fc769aeded31b44140c32063739fcd"
 
 [[package]]
 name = "procerion-i18n"
 version = "0.1.0"
-source = "git+https://github.com/Procerion/procerion.git?tag=v0.999.324#cd5a2cd1c0aff5f2cc6cfa1a8a80415b60b91495"
+source = "git+https://github.com/Procerion/procerion.git?tag=v0.999.324#88a9f33262fc769aeded31b44140c32063739fcd"
 dependencies = [
  "egui",
 ]
@@ -2968,12 +2968,12 @@ dependencies = [
 [[package]]
 name = "procerion-knx"
 version = "0.1.0"
-source = "git+https://github.com/Procerion/procerion.git?tag=v0.999.324#cd5a2cd1c0aff5f2cc6cfa1a8a80415b60b91495"
+source = "git+https://github.com/Procerion/procerion.git?tag=v0.999.324#88a9f33262fc769aeded31b44140c32063739fcd"
 
 [[package]]
 name = "procerion-mcp"
 version = "0.3.0"
-source = "git+https://github.com/Procerion/procerion.git?tag=v0.999.324#cd5a2cd1c0aff5f2cc6cfa1a8a80415b60b91495"
+source = "git+https://github.com/Procerion/procerion.git?tag=v0.999.324#88a9f33262fc769aeded31b44140c32063739fcd"
 dependencies = [
  "procerion-help",
  "serde_json",
@@ -2983,7 +2983,7 @@ dependencies = [
 [[package]]
 name = "procerion-modbus"
 version = "0.1.0"
-source = "git+https://github.com/Procerion/procerion.git?tag=v0.999.324#cd5a2cd1c0aff5f2cc6cfa1a8a80415b60b91495"
+source = "git+https://github.com/Procerion/procerion.git?tag=v0.999.324#88a9f33262fc769aeded31b44140c32063739fcd"
 
 [[package]]
 name = "profiling"
@@ -3763,7 +3763,7 @@ dependencies = [
 [[package]]
 name = "st-language"
 version = "0.1.0"
-source = "git+https://github.com/Procerion/procerion.git?tag=v0.999.324#cd5a2cd1c0aff5f2cc6cfa1a8a80415b60b91495"
+source = "git+https://github.com/Procerion/procerion.git?tag=v0.999.324#88a9f33262fc769aeded31b44140c32063739fcd"
 dependencies = [
  "procerion-codegen",
 ]
