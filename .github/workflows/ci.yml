@@ -4,7 +4,6 @@ on: [push, pull_request]
 env:
   CARGO_TERM_COLOR: always
   CARGO_NET_GIT_FETCH_WITH_CLI: "true"
-  READ_TOKEN: ${{ secrets.PROCERION_READ_TOKEN }}
   RUST_VERSION: "1.99.1"
 
 jobs:
@@ -12,18 +11,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS (ten times the Actions minutes) is left out while the repositories are private.
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-
-      # While the repositories are private, Git and Cargo reach the other Procerion repositories
-      # with the read-only token in the secret PROCERION_READ_TOKEN; once they are public it is not needed.
-      - name: Access to the other Procerion repositories
-        if: env.READ_TOKEN != ''
-        shell: bash
-        run: git config --global url."https://x-access-token:${READ_TOKEN}@github.com/Procerion/".insteadOf "https://github.com/Procerion/"
 
       - name: Linux packages for the CNC tools
         if: runner.os == 'Linux'
@@ -47,12 +38,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # While the repositories are private, Git and Cargo reach the other Procerion repositories
-      # with the read-only token in the secret PROCERION_READ_TOKEN; once they are public it is not needed.
-      - name: Access to the other Procerion repositories
-        if: env.READ_TOKEN != ''
-        shell: bash
-        run: git config --global url."https://x-access-token:${READ_TOKEN}@github.com/Procerion/".insteadOf "https://github.com/Procerion/"
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-deny
