@@ -1,0 +1,81 @@
+name: Release
+# A tag v* builds the CNC package (the CNC tool and operator panel for Windows, the CNC engine for
+# Windows, for Simulate, and for the WAGO PFC200 with Zig) and puts the package folder as <id>-<version>.zip in a
+# draft release with SHA256SUMS; Studio's installer unpacks them into its packages folder.
+# Started by hand, the same build is kept as a workflow artifact instead (a trial run).
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+  READ_TOKEN: ${{ secrets.PROCERION_READ_TOKEN }}
+  RUST_VERSION: "1.99.1"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      # While the repositories are private, Git and Cargo reach the other Procerion repositories
+      # with the read-only token in the secret PROCERION_READ_TOKEN; once they are public it is not needed.
+      - name: Access to the other Procerion repositories
+        if: env.READ_TOKEN != ''
+        shell: bash
+        run: git config --global url."https://x-access-token:${READ_TOKEN}@github.com/Procerion/".insteadOf "https://github.com/Procerion/"
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: armv7-unknown-linux-gnueabihf
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-zigbuild@0.24.1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: cnc -> target
+
+      - name: Build the packages
+        shell: pwsh
+        run: |
+          ./scripts/build-cnc-tools.ps1
+
+      - name: Put the release together
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory dist | Out-Null
+          $tar = Join-Path $env:SystemRoot 'System32/tar.exe'
+          foreach ($package in Get-ChildItem packages -Directory) {
+              $manifest = Get-Content (Join-Path $package.FullName 'package.toml') -Raw
+              if ($manifest -notmatch '(?m)^version\s*=\s*"([^"]+)"') { throw "No version in $($package.Name)" }
+              & $tar -a -c -f "dist/$($package.Name)-$($Matches[1]).zip" -C packages $package.Name
+              if ($LASTEXITCODE -ne 0) { throw "Could not zip $($package.Name)" }
+          }
+          $sums = Get-ChildItem dist -File | Sort-Object Name | ForEach-Object {
+              "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
+          }
+          [IO.File]::WriteAllText("$PWD/dist/SHA256SUMS", (($sums -join "`n") + "`n"))
+          Get-ChildItem dist
+
+      - name: Draft release
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --draft --title "Procerion CNC ${GITHUB_REF_NAME#v}" --notes "CNC for Procerion as a package for Logic Studio: unpack the zip into Studio's packages folder (Extensions → My packages folder), or choose it in the installer."
+
+      - name: Keep the trial build
+        if: github.event_name != 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: procerion-cnc
+          path: dist/
+          retention-days: 7
