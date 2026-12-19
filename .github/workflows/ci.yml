@@ -29,7 +29,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends pkg-config libudev-dev libxkbcommon-dev \
+          sudo apt-get install -y --no-install-recommends pkg-config libudev-dev libdbus-1-dev libxkbcommon-dev \
             libwayland-dev libx11-dev libxrandr-dev libxi-dev libxcursor-dev libegl1-mesa-dev libgl1-mesa-dev
 
       - uses: dtolnay/rust-toolchain@master

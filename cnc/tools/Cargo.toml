@@ -21,9 +21,9 @@ path = "src/bin/procerion-cnc-panel.rs"
 [dependencies]
 procerion-gcode = { path = "../gcode" }
 procerion-cnc-engine = { path = "../engine" }
-procerion-i18n = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.324", features = ["egui"] }
-plc-runtime-client = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.324" }
-plc-studio = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.324" }
+procerion-i18n = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.325", features = ["egui"] }
+plc-runtime-client = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.325" }
+plc-studio = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.325" }
 eframe = "=0.31.1"
 rfd = "=0.17.2"
 serde = { version = "=1.0.230", features = ["derive"] }

@@ -136,6 +136,8 @@ fn radius_arc_offset(
     ])
 }
 
+/// The points of an arc (each with its share of the arc) and the length of the arc.
+type ArcPoints = (Vec<(f64, [f64; 3])>, f64);
 /// Resolve an arc into shared preview/runtime chord endpoints and arc angles.
 fn arc_points(
     from: [f64; 3],
@@ -144,7 +146,7 @@ fn arc_points(
     offset: [f64; 2],
     clockwise: bool,
     turns: u32,
-) -> Result<(Vec<(f64, [f64; 3])>, f64), String> {
+) -> Result<ArcPoints, String> {
     use std::f64::consts::{FRAC_PI_2, TAU};
     let [u, v, w] = plane;
     let center = [from[u] + offset[0], from[v] + offset[1]];
@@ -255,7 +257,7 @@ pub fn interpret(
             return Err(fail("G-code contains a null character.".into()));
         }
         let mut send = |segment| {
-            emit(segment).map_err(&fail)?;
+            emit(segment).map_err(fail)?;
             Ok::<(), String>(())
         };
         let mut target = point;
@@ -270,7 +272,7 @@ pub fn interpret(
         let mut program_end = false;
         let mut dwell = false;
         let mut p_word = None;
-        let block = words(text).map_err(&fail)?;
+        let block = words(text).map_err(fail)?;
         if block.is_empty() {
             continue;
         }
@@ -483,7 +485,7 @@ pub fn interpret(
                 }
                 let offsets = if let Some(radius) = radius_word {
                     radius_arc_offset(point, target, plane, radius * scale, motion == 2)
-                        .map_err(&fail)?
+                        .map_err(fail)?
                 } else {
                     if !has_center || center[w].is_some() {
                         return Err(fail("G2/G3 requires R or center offsets in the selected plane (G17 I/J, G18 I/K, G19 J/K).".into()));
@@ -492,7 +494,7 @@ pub fn interpret(
                 };
                 let (points, length_per_radian) =
                     arc_points(point, target, plane, offsets, motion == 2, turns as u32)
-                        .map_err(&fail)?;
+                        .map_err(fail)?;
                 if settings
                     .arc_preview_limit
                     .is_some_and(|limit| segment_count.saturating_add(points.len()) > limit)

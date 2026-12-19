@@ -40,6 +40,8 @@ fn open_job(path: &Path) -> Result<Job, String> {
     Job::decode(&bytes)
 }
 
+/// The reading thread of the live view: a stop signal one way, samples the other.
+type LiveWorker = (mpsc::Sender<()>, mpsc::Receiver<Result<LiveSample, String>>);
 enum SimAction {
     Stage(Job),
     Start(String),
@@ -67,7 +69,7 @@ struct SimWorker {
 }
 
 enum SimConnection {
-    Child(plc_runtime_client::RpcClient),
+    Child(Box<plc_runtime_client::RpcClient>),
     Network(NetworkClient),
 }
 
@@ -78,7 +80,7 @@ impl SimConnection {
             None => {
                 let path = std::env::current_exe().map_err(|error| error.to_string())?;
                 plc_runtime_client::RpcClient::spawn_with_args(&path, &["--cnc-sim-runtime"])
-                    .map(Self::Child)
+                    .map(|client| Self::Child(Box::new(client)))
                     .map_err(String::from)
             }
         }
@@ -831,7 +833,7 @@ struct Live {
     password: String,
     saved_profile: Option<String>,
     profiles: Vec<profiles::Profile>,
-    worker: Option<(mpsc::Sender<()>, mpsc::Receiver<Result<LiveSample, String>>)>,
+    worker: Option<LiveWorker>,
     sample: Option<LiveSample>,
     step_trace: StepTrace,
     error: Option<String>,
