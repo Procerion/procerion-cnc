@@ -1,0 +1,50 @@
+# CNC for Procerion. Studio shows the CNC tool under Tools in the project tree and keeps its data
+# (the machine, the G-code program) in the project file (Studio 0.999.321). The CNC engine
+# (procerion-cnc-engine, step 2 of the CNC plan) is a service the runtime starts beside itself on
+# the PLC; its setup is the same program as the tool, started from the PLC's extension row. The
+# operator panel procerion-cnc-panel comes with it. Built with scripts/build-cnc-tools.ps1 into
+# bin/ (the tool and the panel) and bin/service/<platform>/ (the engine).
+schema_version = 1
+id = "org.procerion.cnc"
+name = "CNC"
+version = "0.3.0"
+kind = "service"
+status = "service-ready"
+
+[service]
+program = "procerion-cnc-engine"
+description = "The CNC engine beside the runtime: it plans the toolpath of a G-code job with acceleration and look-ahead and moves the axes when the program gives it Enable, with feed hold and feed override from the program."
+
+[service.setup]
+executables = { windows = "bin/procerion-cnc.exe", linux = "bin/procerion-cnc" }
+arguments = ["--setup", "{setup}", "--language", "{language}"]
+build_arguments = ["--build", "{setup}", "--language", "{language}"]
+
+[i18n.nb]
+name = "CNC"
+description = "CNC-motoren ved siden av runtimen: den planlegger verktøybanen til en G-kodejobb med akselerasjon og forutseende planlegging, og beveger aksene når programmet gir Enable, med feed hold og overstyring fra programmet."
+
+[i18n.de]
+name = "CNC"
+description = "Die CNC-Engine neben der Runtime: Sie plant die Werkzeugbahn eines G-Code-Jobs mit Beschleunigung und Vorausschau und bewegt die Achsen, wenn das Programm Enable gibt, mit Vorschub-Halt und Vorschub-Override aus dem Programm."
+
+[i18n.fr]
+name = "CNC"
+description = "Le moteur CNC à côté du runtime : il planifie la trajectoire d'un travail G-code avec accélération et anticipation, et déplace les axes quand le programme donne Enable, avec arrêt d'avance et correction d'avance venant du programme."
+
+[[tools]]
+id = "cnc"
+name = "CNC"
+description = "The machine setup, the G-code program and its toolpath preview, with a simulated CNC runtime and the export of the OpenPLC operator panel."
+scope = "project"
+arguments = ["--data", "{data}", "--language", "{language}"]
+executables = { windows = "bin/procerion-cnc.exe", linux = "bin/procerion-cnc" }
+
+[tools.i18n.nb]
+description = "Maskinoppsettet, G-kodeprogrammet og forhåndsvisningen av verktøybanen, med simulert CNC-runtime og eksport av OpenPLC-operatørpanelet."
+
+[tools.i18n.de]
+description = "Die Maschineneinrichtung, das G-Code-Programm und die Werkzeugbahnvorschau, mit simulierter CNC-Runtime und Export des OpenPLC-Bedienpanels."
+
+[tools.i18n.fr]
+description = "La configuration de la machine, le programme G-code et l'aperçu de la trajectoire, avec un runtime CNC simulé et l'export du panneau opérateur OpenPLC."

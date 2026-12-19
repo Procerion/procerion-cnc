@@ -1,0 +1,38 @@
+[package]
+name = "procerion-cnc-tools"
+version = "0.2.0"
+edition = "2021"
+license = "LicenseRef-Sustainable-Use-1.0"
+publish = false
+description = "The CNC tool for Procerion Logic Studio projects and the CNC operator panel"
+
+[lib]
+name = "procerion_cnc"
+path = "src/lib.rs"
+
+[[bin]]
+name = "procerion-cnc"
+path = "src/bin/procerion-cnc.rs"
+
+[[bin]]
+name = "procerion-cnc-panel"
+path = "src/bin/procerion-cnc-panel.rs"
+
+[dependencies]
+procerion-gcode = { path = "../gcode" }
+procerion-cnc-engine = { path = "../engine" }
+procerion-i18n = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.324", features = ["egui"] }
+plc-runtime-client = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.324" }
+plc-studio = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.324" }
+eframe = "=0.31.1"
+rfd = "=0.17.2"
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }
+sha2 = "=0.10.9"
+toml = "=0.5.11"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Devices_HumanInterfaceDevice", "Win32_Devices_DeviceAndDriverInstallation", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Threading", "Win32_Security"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "=0.2.191"

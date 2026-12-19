@@ -1,0 +1,215 @@
+3-akset fresing	3-axis milling	3-Achs-Fräsen	Fraisage 3 axes
+2-akset skjærebord	2-axis cutting table	2-Achs-Schneidtisch	Table de découpe 2 axes
+Dreiebenk · X / Z	Lathe · X / Z	Drehmaschine · X / Z	Tour · X / Z
+X / Y / Z · spindeloppsett	X / Y / Z · spindle layout	X / Y / Z · Spindel-Layout	X / Y / Z · disposition à broche
+X / Y · laser-/plasmaoppsett	X / Y · laser / plasma layout	X / Y · Laser-/Plasma-Layout	X / Y · disposition laser / plasma
+X / Z · dreieoppsett	X / Z · turning layout	X / Z · Dreh-Layout	X / Z · disposition de tournage
+Skriv et prosjektnavn (1–128 tegn).	Enter a project name (1–128 characters).	Projektnamen eingeben (1–128 Zeichen).	Saisissez un nom de projet (1 à 128 caractères).
+Hver akse trenger en vandring på 1–100000 mm.	Each machine axis needs a travel of 1–100000 mm.	Jede Maschinenachse braucht einen Verfahrweg von 1–100000 mm.	Chaque axe a besoin d’une course de 1 à 100000 mm.
+Nullpunktet må ligge innenfor aksens vandring.	Work zero must be within the axis travel.	Der Werkstücknullpunkt muss im Verfahrweg liegen.	Le zéro pièce doit être dans la course de l’axe.
+Ilganghastigheten for forhåndsvisning må være 1–50000 mm/min.	Preview rapid rate must be 1–50000 mm/min.	Eilganggeschwindigkeit der Vorschau muss 1–50000 mm/min sein.	La vitesse rapide de l’aperçu doit être de 1 à 50000 mm/min.
+Programmet er større enn 512 KiB eller inneholder et nulltegn.	Preview program exceeds 512 KiB or contains a null character.	Das Vorschauprogramm ist größer als 512 KiB oder enthält ein Nullzeichen.	Le programme dépasse 512 Kio ou contient un caractère nul.
+Simuleringsjobben er større enn 256 KiB.	Simulation job exceeds 256 KiB.	Der Simulationsauftrag ist größer als 256 KiB.	La tâche de simulation dépasse 256 Kio.
+Hva skal du bygge?	What are you building?	Was bauen Sie?	Que construisez-vous ?
+Velg maskinoppsett. Start uten tilkobling, og sett i drift med en støttet motion-runtime.	Choose a machine layout. Start offline, then commission with a supported motion runtime.	Maschinenlayout wählen. Offline beginnen, dann mit einer unterstützten Motion-Runtime in Betrieb nehmen.	Choisissez une disposition. Commencez hors ligne, puis mettez en service avec un runtime de mouvement pris en charge.
+Prosjektnavn	Project name	Projektname	Nom du projet
+Gi aksene plass til å bevege seg	Give your axes room to move	Geben Sie den Achsen Raum	Donnez de l’espace à vos axes
+Ilganghastighet i forhåndsvisning	Preview rapid rate	Eilgang der Vorschau	Vitesse rapide de l’aperçu
+Fast G0-hastighet brukt til å anslå tiden	Constant G0 rate used to estimate preview time	Konstante G0-Geschwindigkeit zur Schätzung der Vorschauzeit	Vitesse G0 constante pour estimer la durée
+Angi arbeidsområdet i millimeter. Drivoppsett og fysisk referansekjøring settes opp med en motion-runtime.	Define the planning envelope in millimetres. Drive setup and physical homing are configured with a motion runtime.	Planungsbereich in Millimetern festlegen. Antriebe und physische Referenzfahrt werden mit einer Motion-Runtime eingerichtet.	Définissez l’enveloppe en millimètres. Les variateurs et la prise d’origine se configurent avec un runtime de mouvement.
+Operatørbildet ditt	Your operator workspace	Ihr Bedienarbeitsplatz	Votre poste opérateur
+En virtuell operatørvisning følger med. Velg oppsettet som passer skjermen din.	A virtual operator preview is included. Pick the layout that suits your screen.	Eine virtuelle Bedienvorschau ist enthalten. Wählen Sie das passende Layout für Ihren Bildschirm.	Un aperçu opérateur virtuel est inclus. Choisissez la disposition adaptée à votre écran.
+Program, verktøybane og akseposisjoner	Program, toolpath and axis positions	Programm, Werkzeugbahn und Achspositionen	Programme, trajectoire et positions des axes
+Verktøybane først, program ved behov	Toolpath first, program on demand	Werkzeugbahn zuerst, Programm bei Bedarf	Trajectoire d’abord, programme à la demande
+FORHÅNDSVISNING UTEN TILKOBLING	OFFLINE PREVIEW	OFFLINE-VORSCHAU	APERÇU HORS LIGNE
+Spill av, pause og undersøk eksempelet. Fysisk panel, håndratt og maskinstyring blir tilgjengelig via motion-integrasjoner.	Play, pause and inspect the example. Physical panel, MPG and machine control become available through motion integrations.	Beispiel abspielen, pausieren und prüfen. Physisches Bedienfeld, Handrad und Maschinensteuerung kommen über Motion-Integrationen.	Lisez, mettez en pause et inspectez l’exemple. Le pupitre, la manivelle et la commande machine viennent avec les intégrations de mouvement.
+CNC-arbeidsområdet er klart	Your CNC workspace is prepared	Ihr CNC-Arbeitsbereich ist vorbereitet	Votre espace CNC est prêt
+Se over oppsettet, og åpne operatørvisningen.	Review the setup, then open the operator preview.	Einrichtung prüfen, dann die Bedienvorschau öffnen.	Vérifiez la configuration, puis ouvrez l’aperçu opérateur.
+Med følger: maskinoppsett, eksempelprogram med G0/G1, forhåndsvisning av verktøybanen og virtuell posisjonsvisning.	Included: machine setup, example G0/G1 program, toolpath preview and virtual position display.	Enthalten: Maschineneinrichtung, G0/G1-Beispielprogramm, Werkzeugbahnvorschau und virtuelle Positionsanzeige.	Inclus : configuration machine, programme G0/G1 d’exemple, aperçu de trajectoire et affichage virtuel des positions.
+Kjøring: forhåndsvisning uten tilkobling. Eksisterende PLS-kilder for forespørsel/status tas med separat; en motion-runtime trengs for å styre en maskin.	Execution: offline preview. Existing PLC request/status sources are included separately; a motion runtime is needed to control a machine.	Ausführung: Offline-Vorschau. Vorhandene SPS-Anforderungs-/Statusquellen sind separat enthalten; zur Maschinensteuerung braucht es eine Motion-Runtime.	Exécution : aperçu hors ligne. Les sources automate de requête/état existantes sont incluses à part ; un runtime de mouvement est nécessaire pour piloter une machine.
+Akse	Axis	Achse	Axe
+Vandring (mm)	Travel (mm)	Verfahrweg (mm)	Course (mm)
+Nullpunkt (mm)	Work zero (mm)	Werkstücknullpunkt (mm)	Zéro pièce (mm)
+Avstand fra nedre grense til programmets nullpunkt	Distance from the lower travel limit to program zero	Abstand von der unteren Verfahrgrenze zum Programmnullpunkt	Distance de la limite basse au zéro programme
+Planlagt referanse	Planned home	Geplante Referenz	Origine prévue
+Positiv ende	Positive end	Positives Ende	Extrémité positive
+Negativ ende	Negative end	Negatives Ende	Extrémité négative
+Planlagt arbeidsområde	Planned working envelope	Geplanter Arbeitsbereich	Enveloppe de travail prévue
+Figuren er skjematisk. Referanseretningene er planlagte innstillinger, ikke en referansekjørt maskin.	Diagram is schematic. Home directions are planning settings, not a homed machine.	Die Darstellung ist schematisch. Referenzrichtungen sind Planungswerte, keine referenzierte Maschine.	Le schéma est indicatif. Les sens d’origine sont des réglages prévus, pas une machine référencée.
+Programmet er større enn grensen på 512 KiB. Det gjeldende programmet ble beholdt.	Program exceeds the 512 KiB preview limit. The current program was kept.	Das Programm überschreitet die Vorschaugrenze von 512 KiB. Das aktuelle Programm bleibt.	Le programme dépasse la limite de 512 Kio. Le programme actuel est conservé.
+Bruk en G-kodefil i UTF-8 eller ASCII. Det gjeldende programmet ble beholdt.	Use a UTF-8 or ASCII G-code file. The current program was kept.	Eine G-Code-Datei in UTF-8 oder ASCII verwenden. Das aktuelle Programm bleibt.	Utilisez un fichier G-code UTF-8 ou ASCII. Le programme actuel est conservé.
+Filen inneholder binærdata. Det gjeldende programmet ble beholdt.	The file contains binary data. The current program was kept.	Die Datei enthält Binärdaten. Das aktuelle Programm bleibt.	Le fichier contient des données binaires. Le programme actuel est conservé.
+Filen er tom. Det gjeldende programmet ble beholdt.	The file is empty. The current program was kept.	Die Datei ist leer. Das aktuelle Programm bleibt.	Le fichier est vide. Le programme actuel est conservé.
+Isometrisk	Isometric	Isometrisch	Isométrique
+Ovenfra · XY	Top · XY	Oben · XY	Dessus · XY
+Forfra · XZ	Front · XZ	Vorne · XZ	Face · XZ
+Fra siden · YZ	Side · YZ	Seite · YZ	Côté · YZ
+Forhåndsvisning ikke tilgjengelig	Preview unavailable	Vorschau nicht verfügbar	Aperçu indisponible
+Klikk for å undersøke bevegelsen. Dra for å panorere.	Click to inspect this move. Drag to pan.	Klicken, um diese Bewegung zu prüfen. Ziehen verschiebt.	Cliquez pour inspecter ce mouvement. Glissez pour déplacer.
+Klikk bevegelse · Dra for å panorere · Hjul for zoom · Dobbeltklikk for å tilpasse	Click move · Drag to pan · Wheel to zoom · Double-click to fit	Bewegung klicken · Ziehen verschiebt · Rad zoomt · Doppelklick passt ein	Clic : mouvement · Glisser : déplacer · Molette : zoom · Double-clic : ajuster
+Utforsk programmet og verktøybanen. Maskinutganger er ikke koblet til denne visningen.	Explore the program and toolpath. Machine outputs are not connected to this preview.	Programm und Werkzeugbahn erkunden. Maschinenausgänge sind mit dieser Vorschau nicht verbunden.	Explorez le programme et la trajectoire. Les sorties machine ne sont pas reliées à cet aperçu.
+Åpne G-kode …	Open G-code…	G-Code öffnen …	Ouvrir un G-code…
+Se over et lokalt program før det erstatter eksempelet	Review a local program before replacing this example	Lokales Programm prüfen, bevor es dieses Beispiel ersetzt	Vérifier un programme local avant de remplacer cet exemple
+Programmer lagres i prosjektet.	Programs are stored with this project.	Programme werden mit diesem Projekt gespeichert.	Les programmes sont enregistrés avec ce projet.
+Eksporter simuleringsjobb …	Export simulation job…	Simulationsauftrag exportieren …	Exporter une tâche de simulation…
+Visu-editor	Visu editor	Visu-Editor	Éditeur Visu
+Paneltittel	Panel title	Panel-Titel	Titre du panneau
+Spindelfelt	Spindle field	Spindelfeld	Champ broche
+PLS Watch-bindinger	PLC Watch bindings	SPS-Watch-Bindungen	Liaisons Watch automate
+Bruk fulle symbolstier fra Watch. Posisjoner i mm, spindelturtall i o/min, kommanderte steg som heltall, aksetrinn som heltall (0–6), og feil og STEP-tilbakemelding som BOOL.	Use full symbol paths from Watch. Positions must be in mm, spindle speed in rpm, commanded steps an integer, axis stage an integer (0–6), and fault and STEP readback BOOL.	Vollständige Symbolpfade aus Watch verwenden. Positionen in mm, Spindeldrehzahl in U/min, befohlene Schritte als Ganzzahl, Achsstufe als Ganzzahl (0–6), Fehler und STEP-Rückmeldung als BOOL.	Utilisez les chemins complets de Watch. Positions en mm, vitesse de broche en tr/min, pas commandés en entier, étage d’axe en entier (0–6), défaut et retour STEP en BOOL.
+Fjern PLS Watch-bindinger	Clear PLC Watch bindings	SPS-Watch-Bindungen löschen	Effacer les liaisons Watch
+Sett opp PLS Watch-bindinger	Configure PLC Watch bindings	SPS-Watch-Bindungen einrichten	Configurer les liaisons Watch
+Lagre panelfil …	Save panel file…	Panel-Datei speichern …	Enregistrer le fichier panneau…
+Visu-skjerm	Visu screen	Visu-Bild	Écran Visu
+Lag CNC-panel	Create CNC panel	CNC-Panel erstellen	Créer un panneau CNC
+Nullpunktforskyvning	Work offset	Nullpunktverschiebung	Décalage d’origine
+Angi avstanden fra nedre grense til programmets nullpunkt på hver akse.	Set the distance from the lower travel limit to program zero on each axis.	Abstand von der unteren Verfahrgrenze zum Programmnullpunkt je Achse festlegen.	Réglez la distance de la limite basse au zéro programme sur chaque axe.
+Tilpass nullpunkt	Fit work offset	Nullpunkt einpassen	Ajuster le décalage
+Få hele programmet innenfor aksenes vandring	Fit the whole program within the configured axis travel	Ganzes Programm in den eingestellten Verfahrweg einpassen	Faire tenir tout le programme dans la course configurée
+Forskyvning (mm)	Offset (mm)	Verschiebung (mm)	Décalage (mm)
+Tillatte programkoordinater (mm)	Allowed program coordinates (mm)	Zulässige Programmkoordinaten (mm)	Coordonnées programme autorisées (mm)
+Kommandoer som støttes	Supported preview commands	Unterstützte Vorschaubefehle	Commandes prises en charge
+G20/G21 enheter · G90 absolutte posisjoner · G91 relative bevegelser · G0 ilgang · G1 lineær mating · G2/G3 buer og spiraler med I/J/K eller R · G4 P ventetid i sekunder · G94 mating per minutt.	G20/G21 units · G90 absolute positions · G91 relative moves · G0 rapid · G1 linear feed · G2/G3 arcs and helices with I/J/K or R · G4 P dwell in seconds · G94 feed per minute.	G20/G21 Einheiten · G90 absolute Positionen · G91 relative Bewegungen · G0 Eilgang · G1 Linearvorschub · G2/G3 Bögen und Helices mit I/J/K oder R · G4 P Verweilzeit in Sekunden · G94 Vorschub pro Minute.	G20/G21 unités · G90 positions absolues · G91 déplacements relatifs · G0 rapide · G1 avance linéaire · G2/G3 arcs et hélices avec I/J/K ou R · G4 P temporisation en secondes · G94 avance par minute.
+G17 XY (I/J) · G18 XZ (I/K) · G19 YZ (J/K) · G40/G49 kompensasjon av · G54 bruker innstilt nullpunkt · G80 opphever modal bevegelse.	G17 XY (I/J) · G18 XZ (I/K) · G19 YZ (J/K) · G40/G49 compensation off · G54 uses the configured work offset · G80 cancels modal motion.	G17 XY (I/J) · G18 XZ (I/K) · G19 YZ (J/K) · G40/G49 Korrektur aus · G54 nutzt die eingestellte Nullpunktverschiebung · G80 hebt modale Bewegung auf.	G17 XY (I/J) · G18 XZ (I/K) · G19 YZ (J/K) · G40/G49 compensation désactivée · G54 utilise le décalage configuré · G80 annule le mouvement modal.
+For R-buer gir positiv radius den korteste buen og negativ den lengste. Bruk sentrumsforskyvning for en hel runde. P angir antall runder (1–32).	For R arcs, positive radius selects the shorter arc and negative selects the longer arc. Use center offsets for a full turn. P sets the turn count (1–32).	Bei R-Bögen wählt ein positiver Radius den kürzeren, ein negativer den längeren Bogen. Für einen Vollkreis Mittelpunktsversatz verwenden. P setzt die Umdrehungen (1–32).	Pour les arcs R, un rayon positif choisit l’arc court et un négatif l’arc long. Utilisez le centre pour un tour complet. P fixe le nombre de tours (1–32).
+M3/M4/M5 og S godtas i forhåndsvisningen. M2/M30 avslutter programmet.	M3/M4/M5 and S are accepted for path preview. M2/M30 end the program.	M3/M4/M5 und S werden für die Vorschau akzeptiert. M2/M30 beenden das Programm.	M3/M4/M5 et S sont acceptés pour l’aperçu. M2/M30 terminent le programme.
+Koordinatene vises i millimeter. Grensene er 512 KiB, aksenes vandring og kommandoene som støttes.	Preview coordinates are shown in millimetres. Limits include 512 KiB, configured axis travel and supported commands.	Vorschaukoordinaten werden in Millimetern angezeigt. Grenzen: 512 KiB, eingestellter Verfahrweg und unterstützte Befehle.	Les coordonnées sont affichées en millimètres. Limites : 512 Kio, course configurée et commandes prises en charge.
+Du kan beholde koden i prosjektet og redigere den. Avspilling er av til programmet støttes.	You can keep the code in this project and edit it. Playback stays disabled until the program is supported.	Sie können den Code im Projekt behalten und bearbeiten. Die Wiedergabe bleibt aus, bis das Programm unterstützt wird.	Vous pouvez garder le code dans ce projet et le modifier. La lecture reste désactivée tant que le programme n’est pas pris en charge.
+Erstatte gjeldende program? Endringer som ikke er lagret, går tapt.	Replace the current program? Unsaved edits to that program will be replaced.	Aktuelles Programm ersetzen? Ungespeicherte Änderungen gehen verloren.	Remplacer le programme actuel ? Les modifications non enregistrées seront perdues.
+Bruk dette programmet	Use this program	Dieses Programm verwenden	Utiliser ce programme
+Behold gjeldende program	Keep current program	Aktuelles Programm behalten	Garder le programme actuel
+SPILLER	PLAYING	LÄUFT	LECTURE
+FERDIG	COMPLETE	FERTIG	TERMINÉ
+PAUSE	PAUSED	PAUSE	PAUSE
+KLAR	READY TO PREVIEW	BEREIT	PRÊT
+Lokal avspilling	Local playback	Lokale Wiedergabe	Lecture locale
+Visning av verktøybane	Toolpath visualization	Werkzeugbahnanzeige	Visualisation de trajectoire
+Pause	Pause preview	Vorschau pausieren	Mettre en pause
+Spill av	Play preview	Vorschau abspielen	Lire l’aperçu
+Forrige bevegelse	Previous move	Vorherige Bewegung	Mouvement précédent
+Stopp ved starten av forrige bevegelse	Pause at the start of the previous movement	Am Anfang der vorherigen Bewegung anhalten	S’arrêter au début du mouvement précédent
+Neste bevegelse	Next move	Nächste Bewegung	Mouvement suivant
+Stopp ved starten av neste bevegelse	Pause at the start of the next movement	Am Anfang der nächsten Bewegung anhalten	S’arrêter au début du mouvement suivant
+Spill bevegelse	Play move	Bewegung abspielen	Lire le mouvement
+Spill valgt bevegelse fra start til slutt	Play the selected move from start to finish	Gewählte Bewegung von Anfang bis Ende abspielen	Lire le mouvement sélectionné du début à la fin
+Tilbakestill	Reset preview	Vorschau zurücksetzen	Réinitialiser l’aperçu
+Tilpass visning	Fit view	Ansicht einpassen	Ajuster la vue
+Avspilling	Playback	Wiedergabe	Lecture
+Skjul ilgang	Hide rapid moves	Eilgänge ausblenden	Masquer les rapides
+Hel linje: mating · Stiplet: ilgang	Solid feed lines · Dashed rapid lines	Durchgezogen: Vorschub · Gestrichelt: Eilgang	Trait plein : avance · Pointillés : rapide
+Tid (s)	Preview time (s)	Vorschauzeit (s)	Durée (s)
+Programoversikt	Program overview	Programmübersicht	Vue d’ensemble
+Akseposisjoner og klaring i mm	Axis positions and clearances in mm	Achspositionen und Abstände in mm	Positions des axes et dégagements en mm
+Program min.	Program min	Programm min.	Programme min.
+Program maks.	Program max	Programm max.	Programme max.
+Spenn	Span	Spanne	Étendue
+Klaring nede	Lower clearance	Abstand unten	Dégagement bas
+Avstand fra nedre grense til programmets laveste posisjon	Distance from the lower travel limit to the minimum program position	Abstand von der unteren Verfahrgrenze zur kleinsten Programmposition	Distance de la limite basse à la position programme minimale
+Klaring oppe	Upper clearance	Abstand oben	Dégagement haut
+Avstand fra programmets høyeste posisjon til øvre grense	Distance from the maximum program position to the upper travel limit	Abstand von der größten Programmposition zur oberen Verfahrgrenze	Distance de la position programme maximale à la limite haute
+Tiden forutsetter jevn hastighet.	Preview timing assumes constant speed.	Die Vorschauzeit setzt konstante Geschwindigkeit voraus.	La durée suppose une vitesse constante.
+Fra (mm)	From (mm)	Von (mm)	De (mm)
+Til (mm)	To (mm)	Nach (mm)	À (mm)
+Endring (mm)	Change (mm)	Änderung (mm)	Variation (mm)
+Tiden forutsetter jevn hastighet. Akselerasjon og maskindynamikk simuleres ikke.	Timing assumes constant speed. Acceleration and machine dynamics are not simulated.	Zeiten setzen konstante Geschwindigkeit voraus. Beschleunigung und Maschinendynamik werden nicht simuliert.	La durée suppose une vitesse constante. L’accélération et la dynamique machine ne sont pas simulées.
+Program · G20/G21 / G90/G91 / G0–G3	Program · G20/G21 / G90/G91 / G0–G3	Programm · G20/G21 / G90/G91 / G0–G3	Programme · G20/G21 / G90/G91 / G0–G3
+Tilbake til verktøybanen	Back to toolpath	Zurück zur Werkzeugbahn	Retour à la trajectoire
+Rediger program	Edit program	Programm bearbeiten	Modifier le programme
+Standard	Default	Standard	Par défaut
+Kompakt	Compact	Kompakt	Compact
+Følg avspillingen	Follow playback	Wiedergabe folgen	Suivre la lecture
+Skjul program	Hide program	Programm ausblenden	Masquer le programme
+Søk	Find	Suchen	Rechercher
+Kommando, koordinat eller kommentar …	Command, coordinate or comment…	Befehl, Koordinate oder Kommentar …	Commande, coordonnée ou commentaire…
+Ingen linjer passer	No matching lines	Keine passenden Zeilen	Aucune ligne correspondante
+Forrige	Previous	Zurück	Précédent
+Neste	Next	Weiter	Suivant
+Tøm	Clear	Leeren	Vider
+Linjenummer	Line number	Zeilennummer	Numéro de ligne
+Gå til linje	Go to line	Gehe zu Zeile	Aller à la ligne
+Endringen gir mer enn 512 KiB. Det forrige programmet ble beholdt.	Edit exceeds 512 KiB. The previous program was kept.	Die Änderung überschreitet 512 KiB. Das vorherige Programm bleibt.	La modification dépasse 512 Kio. Le programme précédent est conservé.
+Denne linjen hindrer avspilling. Velg Rediger program for å rette den.	This line prevents playback. Choose Edit program to correct it.	Diese Zeile verhindert die Wiedergabe. Mit Programm bearbeiten korrigieren.	Cette ligne empêche la lecture. Choisissez Modifier le programme pour la corriger.
+Klikk en bevegelseslinje for å se startposisjonen	Click a motion line to inspect its starting position	Bewegungszeile anklicken, um ihre Startposition zu sehen	Cliquez une ligne de mouvement pour voir sa position de départ
+Programmet er skjult. Velg Rediger program for å se eller endre det.	Program collapsed. Choose Edit program to inspect or change it.	Programm eingeklappt. Mit Programm bearbeiten ansehen oder ändern.	Programme replié. Choisissez Modifier le programme pour le voir ou le changer.
+Maskinoppsett	Machine setup	Maschineneinrichtung	Configuration machine
+Posisjonsvisning · koordinater	Position display · preview coordinates	Positionsanzeige · Vorschaukoordinaten	Affichage des positions · coordonnées
+Program	Program	Programm	Programme
+Koordinater i forhold til programmets nullpunkt	Coordinates relative to program zero	Koordinaten relativ zum Programmnullpunkt	Coordonnées par rapport au zéro programme
+Maskinvandring	Machine travel	Maschinenverfahrweg	Course machine
+Avstand fra innstilt nedre grense	Distance from the configured lower travel limit	Abstand von der eingestellten unteren Verfahrgrenze	Distance depuis la limite basse configurée
+Programmating   —	Program feed   —	Programmvorschub   —	Avance programme   —
+Blokk   —	Block   —	Satz   —	Bloc   —
+Virtuelt panel · motion-runtime er ikke satt opp	Virtual panel · motion runtime not configured	Virtuelles Panel · Motion-Runtime nicht eingerichtet	Panneau virtuel · runtime de mouvement non configuré
+Kan ikke åpne programmet: {}	Cannot open program: {}	Programm kann nicht geöffnet werden: {}	Impossible d’ouvrir le programme : {}
+Kan ikke lese programmet: {}	Cannot read program: {}	Programm kann nicht gelesen werden: {}	Impossible de lire le programme : {}
+VERKTØYBANE / {}	TOOLPATH / {}	WERKZEUGBAHN / {}	TRAJECTOIRE / {}
+Simuleringsjobben er lagret i {}	Simulation job saved to {}	Simulationsauftrag gespeichert in {}	Tâche de simulation enregistrée dans {}
+Posisjonsfelt {}	DRO field {}	Positionsfeld {}	Champ de position {}
+Panelfilen er lagret i {}	Panel file saved to {}	Panel-Datei gespeichert in {}	Fichier panneau enregistré dans {}
+{} til {}	{} to {}	{} bis {}	{} à {}
+Se over {}	Review {}	{} prüfen	Vérifier {}
+{} linjer · {} byte	{} lines · {} bytes	{} Zeilen · {} Byte	{} lignes · {} octets
+Forhåndsvisning klar · {} bevegelsesblokker · {} s	Preview available · {} motion blocks · {} s	Vorschau verfügbar · {} Bewegungssätze · {} s	Aperçu disponible · {} blocs de mouvement · {} s
+Forhåndsvisning ikke tilgjengelig: {}	Preview unavailable: {}	Vorschau nicht verfügbar: {}	Aperçu indisponible : {}
+Vis linje {}	Show line {}	Zeile {} zeigen	Afficher la ligne {}
+Programmert ventetid {} s	Programmed dwell {} s	Programmierte Verweilzeit {} s	Temporisation programmée {} s
+Bevegelsen · linje {}	Move details · line {}	Bewegungsdetails · Zeile {}	Détails du mouvement · ligne {}
+Programmert ventetid · {} s	Programmed dwell · {} s	Programmierte Verweilzeit · {} s	Temporisation programmée · {} s
+Programmating   {} mm/min	Program feed   {} mm/min	Programmvorschub   {} mm/min	Avance programme   {} mm/min
+Blokk   {} / {}	Block   {} / {}	Satz   {} / {}	Bloc   {} / {}
+Tilbake	Back	Zurück	Retour
+Eksporter OpenPLC-panel …	Export OpenPLC panel…	OpenPLC-Panel exportieren …	Exporter le panneau OpenPLC…
+Maskin	Machine	Maschine	Machine
+Akser	Axes	Achsen	Axes
+Operatør og visu	Operator & Visu	Bediener und Visu	Opérateur et visu
+Se over	Review	Überprüfen	Vérifier
+Neste steg ›	Next step ›	Nächster Schritt ›	Étape suivante ›
+Åpne forhåndsvisningen	Open the preview	Vorschau öffnen	Ouvrir l'aperçu
+Maskinoppsett …	Machine setup …	Maschineneinrichtung …	Configuration de la machine …
+Bygg prosjektet i Studio for å eksportere OpenPLC-panelet.	Build the project in Studio to export the OpenPLC panel.	Erstellen Sie das Projekt in Studio, um das OpenPLC-Panel zu exportieren.	Compilez le projet dans Studio pour exporter le panneau OpenPLC.
+Panelet er lagret i {}	Panel saved to {}	Panel gespeichert in {}	Panneau enregistré dans {}
+Start CNC-verktøyet fra et prosjekt i Procerion Logic Studio.	Start the CNC tool from a project in Procerion Logic Studio.	Starten Sie das CNC-Werkzeug aus einem Projekt in Procerion Logic Studio.	Lancez l'outil CNC depuis un projet dans Procerion Logic Studio.
+CNC-dataene i prosjektet kan ikke leses: {}	The CNC data of the project cannot be read: {}	Die CNC-Daten des Projekts können nicht gelesen werden: {}	Les données CNC du projet ne peuvent pas être lues : {}
+{} · {} linjer G-kode	{} · {} lines of G-code	{} · {} Zeilen G-Code	{} · {} lignes de G-code
+0 = normal. På Linux kjører 1–54 bevegelsen med SCHED_FIFO, under runtimens scan (55).	0 = normal. On Linux 1–54 runs the motion with SCHED_FIFO, below the runtime's scan (55).	0 = normal. Unter Linux läuft die Bewegung mit 1–54 als SCHED_FIFO, unter dem Scan der Runtime (55).	0 = normal. Sous Linux, 1–54 exécute le mouvement en SCHED_FIFO, sous le cycle du runtime (55).
+Akselerasjon	Acceleration	Beschleunigung	Accélération
+Bygg programmet i Studio (eller deklarer variablene) for å velge dem her.	Build the program in Studio (or declare the variables) to choose them here.	Erstellen Sie das Programm in Studio (oder deklarieren Sie die Variablen), um sie hier zu wählen.	Compilez le programme dans Studio (ou déclarez les variables) pour les choisir ici.
+CNC-motor på PLS-en	CNC engine on the PLC	CNC-Engine auf der SPS	Moteur CNC sur l'automate
+CNC-motor: {}	CNC engine: {}	CNC-Engine: {}	Moteur CNC : {}
+CNC-motor: {} finnes ikke i programmet.	CNC engine: {} is not in the program.	CNC-Engine: {} ist nicht im Programm.	Moteur CNC : {} n'est pas dans le programme.
+Kopier deklarasjonene	Copy the declarations	Deklarationen kopieren	Copier les déclarations
+Utveksling med programmet	Exchange with the program	Austausch mit dem Programm	Échange avec le programme
+Høyeste matehastighetsoverstyring	Highest feed override	Höchster Vorschub-Override	Correction d'avance maximale
+Høyeste hastighet	Highest speed	Höchste Geschwindigkeit	Vitesse maximale
+Hvor langt banen kan gå fra et hjørne når det passeres i fart.	How far the path may leave a corner when it is passed at speed.	Wie weit die Bahn eine Ecke verlassen darf, wenn sie mit Geschwindigkeit durchfahren wird.	De combien la trajectoire peut s'écarter d'un angle franchi en vitesse.
+Jobbport	Job port	Job-Port	Port des travaux
+Hjørneavvik	Junction deviation	Eckenabweichung	Déviation aux angles
+Bevegelsessyklus	Motion cycle	Bewegungszyklus	Cycle de mouvement
+Bevegelse hvert {} ms · jobbport {}	Motion every {} ms · job port {}	Bewegung alle {} ms · Job-Port {}	Mouvement toutes les {} ms · port des travaux {}
+Sanntidsprioritet	Real-time priority	Echtzeitpriorität	Priorité temps réel
+Signal	Signal	Signal	Signal
+Programmets signaler	Signals of the program	Signale des Programms	Signaux du programme
+Standardnavn	Standard names	Standardnamen	Noms standard
+Oppsettet for CNC-motoren kan ikke leses: {}	The CNC engine's setup cannot be read: {}	Die Einrichtung der CNC-Engine kann nicht gelesen werden: {}	La configuration du moteur CNC est illisible : {}
+Deklarasjonene er kopiert. Lim dem inn i programmets VAR-blokk.	The declarations are copied. Paste them into the program's VAR block.	Die Deklarationen sind kopiert. Fügen Sie sie in den VAR-Block des Programms ein.	Les déclarations sont copiées. Collez-les dans le bloc VAR du programme.
+Runtimen starter CNC-motoren ved siden av seg selv. Programmet gir den Enable, Feed hold og matehastighetsoverstyringen, og leser tilstand, linje og posisjon tilbake.	The runtime starts the CNC engine beside itself. The program gives it Enable, Feed hold and the feed override, and reads its state, line and position back.	Die Runtime startet die CNC-Engine neben sich. Das Programm gibt ihr Enable, Vorschub-Halt und den Vorschub-Override und liest Zustand, Zeile und Position zurück.	Le runtime démarre le moteur CNC à côté de lui. Le programme lui donne Enable, l'arrêt d'avance et la correction d'avance, et relit l'état, la ligne et la position.
+Type	Type	Typ	Type
+Variabel	Variable	Variable	Variable
+lest av motoren	read by the engine	von der Engine gelesen	lu par le moteur
+skrevet av motoren	written by the engine	von der Engine geschrieben	écrit par le moteur
+Feed hold	Feed hold	Vorschub-Halt	Arrêt d'avance
+Matehastighetsoverstyring %	Feed override %	Vorschub-Override %	Correction d'avance %
+Tilstand	State	Zustand	État
+Linje	Line	Zeile	Ligne
+Kjører	Running	Läuft	En marche
+I posisjon	In position	In Position	En position
+Posisjon X	Position X	Position X	Position X
+Posisjon Y	Position Y	Position Y	Position Y
+Posisjon Z	Position Z	Position Z	Position Z
+Årsak	Reason	Grund	Raison
+Enable	Enable	Enable	Enable
+Jog-fart	Jog speed	Tippgeschwindigkeit	Vitesse de jog
+Vandring (myke grenser)	Travel (soft limits)	Verfahrweg (Software-Endlagen)	Course (limites logicielles)
+Farten når håndhjulet jogger; høyst den høyeste hastigheten.	The speed of a jog from the pendant; at most the highest speed.	Die Geschwindigkeit beim Tippen mit dem Handrad; höchstens die Höchstgeschwindigkeit.	La vitesse du jog depuis la manivelle ; au plus la vitesse maximale.
+Jogging stopper ved aksens vandring.	Jogging stops at the axis' travel.	Das Tippen hält am Verfahrweg der Achse an.	Le jog s'arrête à la course de l'axe.
+ingen	none	keine	aucune

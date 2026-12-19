@@ -1,0 +1,40 @@
+name: Rust checks
+on: [push, pull_request]
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_VERSION: "1.99.1"
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux packages for the CNC tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libudev-dev libxkbcommon-dev \
+            libwayland-dev libx11-dev libxrandr-dev libxi-dev libxcursor-dev libegl1-mesa-dev libgl1-mesa-dev
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          components: clippy
+
+      - run: cargo clippy --locked --manifest-path cnc/Cargo.toml --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --manifest-path cnc/Cargo.toml --workspace
+
+  deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: cnc/Cargo.toml
+          command: check

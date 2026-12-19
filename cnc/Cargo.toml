@@ -1,0 +1,7 @@
+# CNC for Procerion (Studio 0.999.321): the G-code interpreter, the CNC tool that Studio starts
+# for a project (org.procerion.cnc) and the CNC operator panel. Its own workspace, so Studio
+# has no CNC code, and the CNC engine the runtime starts beside itself on the PLC (step 2 of the
+# CNC plan, 18.12.2026). Build and install: scripts/build-cnc-tools.ps1.
+[workspace]
+members = ["engine", "gcode", "tools"]
+resolver = "2"

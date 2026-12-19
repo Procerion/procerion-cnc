@@ -1,0 +1,7 @@
+[package]
+name = "procerion-gcode"
+version = "0.1.0"
+edition = "2021"
+license = "LicenseRef-Sustainable-Use-1.0"
+publish = false
+

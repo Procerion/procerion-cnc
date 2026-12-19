@@ -1,0 +1,100 @@
+# cargo-deny: licences, advisories and sources of the Rust dependencies.
+# Used for the main workspace and for crates/studio, crates/i18n and crates/modbus
+# (cargo-deny finds this file from their manifests): see .github/workflows/ci.yml.
+
+[graph]
+# The platforms Procerion is built for.
+targets = [
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "armv7-unknown-linux-gnueabihf",
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+unused-ignored-advisory = "allow"
+ignore = [
+    # quick-xml 0.30 comes with eframe 0.31 on Linux (accesskit_unix -> atspi -> zbus_xml) and reads the
+    # D-Bus interface descriptions of the accessibility bus, not files from users. It goes when egui is
+    # upgraded (egui is pinned to 0.31.1). Procerion itself reads XML with quick-xml 0.41.
+    { id = "RUSTSEC-2026-0194", reason = "quick-xml 0.30 only in eframe 0.31 accessibility on Linux" },
+    { id = "RUSTSEC-2026-0195", reason = "quick-xml 0.30 only in eframe 0.31 accessibility on Linux" },
+    # rsa 0.9 (through async-opcua-crypto in procerion-opcua) has a timing side channel in RSA decryption
+    # (Marvin) and no fixed release yet. The OPC UA server decrypts with its own key only when a secure channel
+    # opens (a few times per client connection, not per message); replace it when rsa or async-opcua has a fix.
+    { id = "RUSTSEC-2023-0071", reason = "rsa 0.9 in the OPC UA server; no fixed release yet, decryption only when a secure channel opens" },
+]
+
+[licenses]
+version = 2
+confidence-threshold = 0.93
+# Licences that can be combined with the Sustainable Use License and the MIT
+# License of Procerion's own crates, and whose notices go in THIRD-PARTY-NOTICES.md.
+allow = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "ISC",
+    "Zlib",
+    "0BSD",
+    "CC0-1.0",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "CDLA-Permissive-2.0",
+    "OFL-1.1",
+    "Ubuntu-font-1.0",
+]
+unused-allowed-license = "allow"
+
+# MPL-2.0 only for the OPC UA stack (procerion-opcua, its own process on the PLC): a file-level
+# copyleft that asks for changes to these files to be shared; Procerion uses them unchanged.
+[[licenses.exceptions]]
+crate = "async-opcua"
+allow = ["MPL-2.0"]
+[[licenses.exceptions]]
+crate = "async-opcua-client" # only in procerion-opcua's tests
+allow = ["MPL-2.0"]
+[[licenses.exceptions]]
+crate = "async-opcua-core"
+allow = ["MPL-2.0"]
+[[licenses.exceptions]]
+crate = "async-opcua-core-namespace"
+allow = ["MPL-2.0"]
+[[licenses.exceptions]]
+crate = "async-opcua-crypto"
+allow = ["MPL-2.0"]
+[[licenses.exceptions]]
+crate = "async-opcua-macros"
+allow = ["MPL-2.0"]
+[[licenses.exceptions]]
+crate = "async-opcua-nodes"
+allow = ["MPL-2.0"]
+[[licenses.exceptions]]
+crate = "async-opcua-server"
+allow = ["MPL-2.0"]
+[[licenses.exceptions]]
+crate = "async-opcua-types"
+allow = ["MPL-2.0"]
+
+# Procerion's own crates (publish = false) are under LICENSE or LICENSE-MIT.
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
