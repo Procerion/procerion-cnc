@@ -1,7 +1,8 @@
 name: Release
-# A tag v* builds the CNC package (the CNC tool and operator panel for Windows, the CNC engine for
-# Windows, for Simulate, and for the WAGO PFC200 with Zig) and puts the package folder as <id>-<version>.zip in a
-# draft release with SHA256SUMS; Studio's installer unpacks them into its packages folder.
+# A tag v* builds the CNC package (the CNC tool and operator panel for Windows and Linux, the CNC
+# engine for Windows and Linux, for Simulate, and for the WAGO PFC200 with Zig) and puts the package
+# folder as <id>-<version>.zip in a draft release with SHA256SUMS; Studio's installer unpacks it into
+# its packages folder, and on Linux it is unpacked by hand (the zip keeps the programs' modes).
 # Started by hand, the same build is kept as a workflow artifact instead (a trial run).
 on:
   push:
@@ -39,31 +40,61 @@ jobs:
         run: |
           ./scripts/build-cnc-tools.ps1
 
-      - name: Put the release together
+      # The Linux job adds its programs and writes the zip files.
+      - name: Keep the packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: packages/
+          retention-days: 7
+
+  linux:
+    needs: windows
+    # The oldest image GitHub has, so the programs run on systems with an older glibc too.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux packages for the desktop build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libudev-dev libdbus-1-dev libxkbcommon-dev libwayland-dev libx11-dev libxrandr-dev libxi-dev libxcursor-dev libegl1-mesa-dev libgl1-mesa-dev
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: cnc -> target
+      - name: The packages from the Windows build
+        uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: packages
+      - name: Build the Linux programs
         shell: pwsh
         run: |
-          $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory dist | Out-Null
-          $tar = Join-Path $env:SystemRoot 'System32/tar.exe'
-          foreach ($package in Get-ChildItem packages -Directory) {
-              $manifest = Get-Content (Join-Path $package.FullName 'package.toml') -Raw
-              if ($manifest -notmatch '(?m)^version\s*=\s*"([^"]+)"') { throw "No version in $($package.Name)" }
-              & $tar -a -c -f "dist/$($package.Name)-$($Matches[1]).zip" -C packages $package.Name
-              if ($LASTEXITCODE -ne 0) { throw "Could not zip $($package.Name)" }
-          }
-          $sums = Get-ChildItem dist -File | Sort-Object Name | ForEach-Object {
-              "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
-          }
-          [IO.File]::WriteAllText("$PWD/dist/SHA256SUMS", (($sums -join "`n") + "`n"))
-          Get-ChildItem dist
+          ./scripts/build-cnc-tools.ps1 -NoArm
+
+      - name: Put the release together
+        run: |
+          mkdir dist
+          cd packages
+          for package in */; do
+            package="${package%/}"
+            version=$(sed -n 's/^version *= *"\(.*\)"/\1/p' "$package/package.toml" | head -n 1)
+            test -n "$version" || { echo "No version in $package"; exit 1; }
+            zip -q -r -X "../dist/$package-$version.zip" "$package"
+          done
+          cd ../dist
+          sha256sum $(ls | sort) > SHA256SUMS
+          cat SHA256SUMS
 
       - name: Draft release
         if: github.event_name == 'push'
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/* --draft --title "Procerion CNC ${GITHUB_REF_NAME#v}" --notes "CNC for Procerion as a package for Logic Studio: unpack the zip into Studio's packages folder (Extensions → My packages folder), or choose it in the installer."
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --title "Procerion CNC ${GITHUB_REF_NAME#v}" --notes "CNC for Procerion as a package for Logic Studio, for Windows, Linux (x86-64) and the WAGO PFC200: unpack the zip into Studio's packages folder (Extensions → My packages folder), or choose it in the installer."
 
       - name: Keep the trial build
         if: github.event_name != 'push'
