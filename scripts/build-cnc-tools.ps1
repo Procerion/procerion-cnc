@@ -7,6 +7,10 @@
 # uses it. -NoArm builds only for this computer.
 param([switch]$NoArm)
 $ErrorActionPreference = 'Stop'
+# This computer as the packages name it: windows-x86_64, linux-x86_64, macos-aarch64 or macos-x86_64.
+$hostTarget = if ($IsMacOS) {
+    if ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq 'Arm64') { 'macos-aarch64' } else { 'macos-x86_64' }
+} else { 'linux-x86_64' }
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $target = 'armv7-unknown-linux-gnueabihf'
 $glibc = '2.28'
@@ -17,11 +21,12 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Building the CNC tools failed.' }
     $windows = [System.Environment]::OSVersion.Platform -eq 'Win32NT'
     $suffix = if ($windows) { '.exe' } else { '' }
-    New-Item -ItemType Directory -Path $bin -Force | Out-Null
+    $tools = if ($IsMacOS) { Join-Path $bin $hostTarget } else { $bin }
+    New-Item -ItemType Directory -Path $tools -Force | Out-Null
     foreach ($name in 'procerion-cnc', 'procerion-cnc-panel') {
-        Copy-Item -LiteralPath (Join-Path $projectRoot "cnc/target/release/$name$suffix") -Destination (Join-Path $bin "$name$suffix") -Force
+        Copy-Item -LiteralPath (Join-Path $projectRoot "cnc/target/release/$name$suffix") -Destination (Join-Path $tools "$name$suffix") -Force
     }
-    $here = Join-Path $bin $(if ($windows) { 'service/windows-x86_64' } else { 'service/linux-x86_64' })
+    $here = Join-Path $bin $(if ($windows) { 'service/windows-x86_64' } else { "service/$hostTarget" })
     New-Item -ItemType Directory -Path $here -Force | Out-Null
     Copy-Item -LiteralPath (Join-Path $projectRoot "cnc/target/release/procerion-cnc-engine$suffix") -Destination (Join-Path $here "procerion-cnc-engine$suffix") -Force
     if (-not $NoArm) {

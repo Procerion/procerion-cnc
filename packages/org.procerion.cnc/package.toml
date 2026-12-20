@@ -16,7 +16,7 @@ program = "procerion-cnc-engine"
 description = "The CNC engine beside the runtime: it plans the toolpath of a G-code job with acceleration and look-ahead and moves the axes when the program gives it Enable, with feed hold and feed override from the program."
 
 [service.setup]
-executables = { windows = "bin/procerion-cnc.exe", linux = "bin/procerion-cnc" }
+executables = { windows = "bin/procerion-cnc.exe", linux = "bin/procerion-cnc", macos = "bin/macos-aarch64/procerion-cnc" }
 arguments = ["--setup", "{setup}", "--language", "{language}"]
 build_arguments = ["--build", "{setup}", "--language", "{language}"]
 
@@ -38,7 +38,7 @@ name = "CNC"
 description = "The machine setup, the G-code program and its toolpath preview, with a simulated CNC runtime and the export of the OpenPLC operator panel."
 scope = "project"
 arguments = ["--data", "{data}", "--language", "{language}"]
-executables = { windows = "bin/procerion-cnc.exe", linux = "bin/procerion-cnc" }
+executables = { windows = "bin/procerion-cnc.exe", linux = "bin/procerion-cnc", macos = "bin/macos-aarch64/procerion-cnc" }
 
 [tools.i18n.nb]
 description = "Maskinoppsettet, G-kodeprogrammet og forhåndsvisningen av verktøybanen, med simulert CNC-runtime og eksport av OpenPLC-operatørpanelet."
