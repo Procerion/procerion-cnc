@@ -15,7 +15,7 @@ name = "procerion-cnc-engine"
 path = "src/main.rs"
 
 [dependencies]
-plc-runtime-client = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.327" }
+plc-runtime-client = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.341" }
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }
 sha2 = "=0.10.9"
