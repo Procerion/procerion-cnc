@@ -1,26 +1,42 @@
-//! The colours of Logic Studio's light and dark themes, so the CNC tool looks like Studio.
-//! The tool follows the window's light or dark mode ([`follow`] each frame).
-use eframe::egui::{self, Color32};
-use std::sync::atomic::{AtomicBool, Ordering};
+//! The colours of Procerion Logic Studio (`procerion-ui`), and what only the CNC tools need of
+//! their own: the colour of a hovered move and the tools' picture.
+use eframe::egui::{pos2, Color32, Painter, Rect, Stroke};
+pub use procerion_ui::{
+    accent, border, editor, error, muted, on_accent, panel, success, text, toolbar, warning,
+};
 
-static LIGHT: AtomicBool = AtomicBool::new(false);
+/// What the pointer is on, and the axis words of the G-code.
+pub fn info() -> Color32 {
+    if procerion_ui::light() {
+        Color32::from_rgb(0, 87, 160)
+    } else {
+        Color32::from_rgb(110, 185, 248)
+    }
+}
 
-/// Takes light or dark from the window's style; call once per frame.
-pub fn follow(ctx: &egui::Context) {
-    LIGHT.store(!ctx.style().visuals.dark_mode, Ordering::Relaxed);
+/// The colour of X, Y and Z in every drawing.
+pub fn axis(index: usize) -> Color32 {
+    let light = procerion_ui::light();
+    match (index, light) {
+        (0, false) => Color32::from_rgb(235, 127, 101),
+        (1, false) => Color32::from_rgb(117, 201, 151),
+        (_, false) => Color32::from_rgb(106, 174, 240),
+        (0, true) => Color32::from_rgb(178, 62, 34),
+        (1, true) => Color32::from_rgb(28, 120, 66),
+        (_, true) => Color32::from_rgb(0, 87, 160),
+    }
 }
-fn light() -> bool {
-    LIGHT.load(Ordering::Relaxed)
+
+/// A spindle over its path: the picture of the CNC tools.
+pub fn mill(painter: &Painter, rect: Rect) {
+    let at = |x: f32, y: f32| pos2(rect.left() + rect.width() * x, rect.top() + rect.height() * y);
+    let stroke = Stroke::new((rect.width() / 13.).max(1.3), accent());
+    let line = |points: &[(f32, f32)]| {
+        for pair in points.windows(2) {
+            painter.line_segment([at(pair[0].0, pair[0].1), at(pair[1].0, pair[1].1)], stroke);
+        }
+    };
+    line(&[(0.3, 0.04), (0.3, 0.36), (0.7, 0.36), (0.7, 0.04), (0.3, 0.04)]);
+    line(&[(0.42, 0.36), (0.42, 0.56), (0.5, 0.68), (0.58, 0.56), (0.58, 0.36)]);
+    line(&[(0.04, 0.68), (0.04, 0.94), (0.96, 0.94), (0.96, 0.68)]);
 }
-pub fn toolbar() -> Color32 { if light() { Color32::from_rgb(237, 240, 243) } else { Color32::from_rgb(26, 32, 40) } }
-pub fn panel() -> Color32 { if light() { Color32::from_rgb(245, 247, 249) } else { Color32::from_rgb(23, 29, 36) } }
-pub fn editor() -> Color32 { if light() { Color32::WHITE } else { Color32::from_rgb(14, 19, 25) } }
-pub fn accent() -> Color32 { if light() { Color32::from_rgb(196, 0, 24) } else { Color32::from_rgb(255, 165, 36) } }
-pub fn muted() -> Color32 { if light() { Color32::from_rgb(85, 99, 112) } else { Color32::from_rgb(161, 176, 191) } }
-pub fn text() -> Color32 { if light() { Color32::from_rgb(28, 36, 45) } else { Color32::from_rgb(225, 233, 242) } }
-pub fn border() -> Color32 { if light() { Color32::from_rgb(176, 188, 199) } else { Color32::from_rgb(61, 78, 96) } }
-pub fn warning() -> Color32 { if light() { Color32::from_rgb(136, 82, 0) } else { Color32::from_rgb(255, 165, 36) } }
-pub fn error() -> Color32 { if light() { Color32::from_rgb(177, 25, 40) } else { Color32::LIGHT_RED } }
-pub fn info() -> Color32 { if light() { Color32::from_rgb(0, 87, 160) } else { Color32::from_rgb(110, 185, 248) } }
-pub fn success() -> Color32 { if light() { Color32::from_rgb(28, 112, 48) } else { Color32::LIGHT_GREEN } }
-pub fn on_accent() -> Color32 { if light() { Color32::WHITE } else { editor() } }

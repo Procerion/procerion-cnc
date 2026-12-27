@@ -2,8 +2,10 @@
 
 use eframe::egui;
 use procerion_cnc::{
+    i18n::{self, tr},
     pendant::{Display, Event, Key, Pendant, Selector},
     simulation::{loopback_address, Job, NetworkClient, Position, RunState, Telemetry, MAX_JOB_BYTES},
+    theme,
     visu::{Definition, Snapshot, WatchBindings},
 };
 use plc_studio::profiles;
@@ -25,7 +27,7 @@ fn open_screen(path: &Path) -> Result<Definition, String> {
         .read_to_end(&mut bytes)
         .map_err(|error| error.to_string())?;
     if bytes.len() as u64 > LIMIT {
-        return Err("Screen definition exceeds 16 KiB.".into());
+        return Err(tr("Screen definition exceeds 16 KiB.").into());
     }
     let screen: Definition = serde_json::from_slice(&bytes).map_err(|error| error.to_string())?;
     screen.validate()?;
@@ -207,7 +209,7 @@ impl SimWorker {
         let telemetry: Telemetry =
             serde_json::from_value(received).map_err(|error| error.to_string())?;
         if telemetry.revision != revision {
-            return Err("Runtime returned a different CNC revision.".into());
+            return Err(tr("Runtime returned a different CNC revision.").into());
         }
         Ok((job, Instant::now(), telemetry))
     }
@@ -252,7 +254,7 @@ impl Simulation {
         let worker = self.worker.get_or_insert_with(|| SimWorker::spawn(endpoint));
         if worker.requests.send(SimAction::Engine(method, params)).is_err() {
             self.worker = None;
-            self.error = Some("CNC simulator process is unavailable.".into());
+            self.error = Some(tr("CNC simulator process is unavailable.").into());
         }
     }
 
@@ -284,7 +286,7 @@ impl Simulation {
         } else {
             self.worker = None;
             self.telemetry = None;
-            self.error = Some("CNC simulator process is unavailable.".into());
+            self.error = Some(tr("CNC simulator process is unavailable.").into());
         }
     }
 
@@ -351,7 +353,7 @@ impl Simulation {
                     self.pending_stage = None;
                     self.telemetry = None;
                     self.position = None;
-                    self.error = Some("CNC simulator process disconnected.".into());
+                    self.error = Some(tr("CNC simulator process disconnected.").into());
                 }
                 Err(mpsc::TryRecvError::Empty) => break,
             }
@@ -363,41 +365,42 @@ impl Simulation {
 
     fn show(&mut self, ui: &mut egui::Ui) {
         if let Some(error) = &self.error {
-            ui.colored_label(egui::Color32::LIGHT_RED, error);
+            procerion_ui::message(ui, theme::error(), tr(error), None);
         }
         if let Some(refusal) = &self.refusal {
-            ui.colored_label(ui.visuals().warn_fg_color, refusal);
+            procerion_ui::message(ui, theme::warning(), tr(refusal), None);
         }
         let Some(job) = &self.job else {
             if self.pending_stage.is_some() {
-                ui.label("Validating job in local CNC runtime…");
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.label(tr("Checking the job in the CNC runtime…"));
+                });
             }
             if let Some((_, now)) = self.position.as_ref().filter(|(at, _)| at.elapsed() < Duration::from_secs(2)) {
-                ui.heading(if now.jogging { "Jogging" } else { "No job · jog with the pendant" });
-                if let Some(reason) = &now.reason {
-                    ui.colored_label(ui.visuals().warn_fg_color, reason);
-                }
-                ui.weak(format!(
-                    "Speed {:.0} mm/min · Feed override {:.0} % (panel {:.0} %)",
-                    now.speed_mm_min, now.override_percent, now.panel_override_percent
-                ));
-                let cards = std::array::from_fn::<_, 3, _>(|index| {
-                    (["X", "Y", "Z"][index], format!("{:.3}", now.position[index]), "mm")
+                procerion_ui::card(ui, tr("Machine"), |ui| {
+                    let (state, color) = if now.jogging {
+                        (tr("Jogging"), theme::success())
+                    } else {
+                        (tr("No job · jog with the pendant"), theme::muted())
+                    };
+                    state_line(ui, state, color);
+                    if let Some(reason) = &now.reason {
+                        ui.colored_label(theme::warning(), tr(reason));
+                    }
+                    ui.label(i18n::format(
+                        "Speed {} mm/min · Feed override {} % (panel {} %)",
+                        &[
+                            &format!("{:.0}", now.speed_mm_min),
+                            &format!("{:.0}", now.override_percent),
+                            &format!("{:.0}", now.panel_override_percent),
+                        ],
+                    ));
                 });
-                show_cards(ui, &cards);
+                show_cards(ui, &axis_cards(Some(now.position)));
             }
             return;
         };
-        ui.heading(&job.title);
-        if self.network_address.is_empty() {
-            ui.strong("Local CNC simulation runtime");
-        } else {
-            ui.strong(format!("CNC simulation runtime · {}", self.network_address));
-        }
-        ui.horizontal_wrapped(|ui| {
-            ui.label("Program revision");
-            ui.monospace(&job.revision);
-        });
         let fresh = self
             .telemetry
             .as_ref()
@@ -407,84 +410,71 @@ impl Simulation {
             .map(|(_, status)| status);
         let state = fresh.map(|status| status.state);
         let mut action = None;
-        ui.horizontal_wrapped(|ui| {
-            if ui
-                .add_enabled(
-                    matches!(state, Some(RunState::Staged | RunState::Complete))
-                        && self.pending_stage.is_none(),
-                    egui::Button::new("Run simulation").min_size(egui::vec2(112., 44.)),
-                )
-                .clicked()
-            {
-                action = Some(SimAction::Start(job.revision.clone()));
+        procerion_ui::card(ui, "", |ui| {
+            let (text, color) = match state {
+                Some(RunState::Staged) => (tr("Ready to start"), theme::muted()),
+                Some(RunState::Running) if fresh.is_some_and(|status| status.dwell) => (tr("Dwell"), theme::success()),
+                Some(RunState::Running) => (tr("Running"), theme::success()),
+                Some(RunState::Holding) => (tr("Stopping"), theme::warning()),
+                Some(RunState::Paused) => (tr("Paused"), theme::warning()),
+                Some(RunState::Complete) => (tr("Complete"), theme::success()),
+                None => (tr("Waiting for fresh runtime data"), theme::warning()),
+            };
+            state_line(ui, text, color);
+            if let Some(reason) = fresh.and_then(|status| status.reason.as_ref()) {
+                ui.colored_label(theme::warning(), tr(reason));
             }
-            if matches!(state, Some(RunState::Running | RunState::Holding | RunState::Paused)) {
-                let paused = state == Some(RunState::Paused);
-                let label = if paused { "Resume" } else { "Pause" };
-                if ui
-                    .add_enabled(
-                        self.pending_stage.is_none(),
-                        egui::Button::new(label).min_size(egui::vec2(112., 44.)),
-                    )
-                    .clicked()
-                {
-                    action = Some(if paused {
-                        SimAction::Resume(job.revision.clone())
-                    } else {
-                        SimAction::Pause(job.revision.clone())
-                    });
-                }
+            if let Some(status) = fresh {
+                ui.label(i18n::format(
+                    "Speed {} mm/min · Feed override {} %",
+                    &[&format!("{:.0}", status.speed_mm_min), &format!("{:.0}", status.override_percent)],
+                ));
             }
-            if ui
-                .add_enabled(
-                    state.is_some_and(|state| state != RunState::Staged)
-                        && self.pending_stage.is_none(),
-                    egui::Button::new("Reset simulation").min_size(egui::vec2(112., 44.)),
-                )
-                .clicked()
-            {
-                action = Some(SimAction::Reset(job.revision.clone()));
-            }
-        });
-        ui.heading(match state {
-            Some(RunState::Staged) => "Staged",
-            Some(RunState::Running) if fresh.is_some_and(|status| status.dwell) => "Dwell",
-            Some(RunState::Running) => "Running",
-            Some(RunState::Holding) => "Stopping",
-            Some(RunState::Paused) => "Paused",
-            Some(RunState::Complete) => "Complete",
-            None => "Waiting for fresh runtime data",
-        });
-        if let Some(status) = fresh {
-            if let Some(reason) = &status.reason {
-                ui.colored_label(ui.visuals().warn_fg_color, reason);
-            }
-            ui.weak(format!(
-                "Speed {:.0} mm/min · Feed override {:.0} %",
-                status.speed_mm_min, status.override_percent
-            ));
-        }
-        if let Some(progress) = fresh.and_then(|status| status.progress.as_ref()) {
-            if progress.total_seconds > 0. {
+            if let Some(progress) = fresh.and_then(|status| status.progress.as_ref()).filter(|p| p.total_seconds > 0.) {
                 let fraction = (progress.elapsed_seconds / progress.total_seconds).clamp(0., 1.);
-                ui.add(egui::ProgressBar::new(fraction as f32).text(format!(
-                    "Program time · {:.1} / {:.1} s",
-                    progress.elapsed_seconds, progress.total_seconds,
-                )));
+                let text = i18n::format(
+                    "Program time · {} / {} s",
+                    &[&format!("{:.1}", progress.elapsed_seconds), &format!("{:.1}", progress.total_seconds)],
+                );
+                let bar = egui::ProgressBar::new(fraction as f32).fill(theme::accent().gamma_multiply(0.55));
+                ui.add(bar.text(text));
             }
-        }
+            ui.add_space(4.);
+            let idle = self.pending_stage.is_none();
+            ui.horizontal_wrapped(|ui| {
+                let startable = matches!(state, Some(RunState::Staged | RunState::Complete));
+                let running = matches!(state, Some(RunState::Running | RunState::Holding | RunState::Paused));
+                if !running {
+                    if touch(ui, startable && idle, tr("Run simulation"), true) {
+                        action = Some(SimAction::Start(job.revision.clone()));
+                    }
+                } else if state == Some(RunState::Paused) {
+                    if touch(ui, idle, tr("Resume"), true) {
+                        action = Some(SimAction::Resume(job.revision.clone()));
+                    }
+                } else if touch(ui, idle, tr("Pause"), true) {
+                    action = Some(SimAction::Pause(job.revision.clone()));
+                }
+                let used = state.is_some_and(|state| state != RunState::Staged);
+                if touch(ui, used && idle, tr("Reset simulation"), false) {
+                    action = Some(SimAction::Reset(job.revision.clone()));
+                }
+            });
+            ui.horizontal_wrapped(|ui| {
+                procerion_ui::note(ui, tr("Program revision"));
+                ui.add(egui::Label::new(egui::RichText::new(&job.revision).monospace().small().color(theme::muted())).truncate());
+            });
+        });
+        show_cards(ui, &axis_cards(self.machine_position()));
         let active_line = fresh.and_then(|status| status.line);
         let last_line = (state == Some(RunState::Complete))
             .then(|| job.moves.last().map(|step| step.line))
             .flatten();
-        show_simulation_program(ui, &job.source, active_line, last_line);
-        let position = self.machine_position();
-        let cards = std::array::from_fn::<_, 3, _>(|index| {
-            let value = position.map_or_else(|| "—".into(), |position| format!("{:.3}", position[index]));
-            (["X", "Y", "Z"][index], value, "mm")
+        let view = &mut self.path_view;
+        procerion_ui::card(ui, tr("Toolpath"), |ui| show_simulation_path(ui, job, fresh, view));
+        procerion_ui::card(ui, tr("Program"), |ui| {
+            show_simulation_program(ui, &job.source, active_line, last_line);
         });
-        show_cards(ui, &cards);
-        show_simulation_path(ui, job, fresh, &mut self.path_view);
         if let Some(action) = action {
             self.send(action);
         }
@@ -526,8 +516,8 @@ fn show_simulation_program(
 ) {
     const ROWS: usize = 5;
     let start = active_line.or(last_line).unwrap_or(1).saturating_sub(3);
-    ui.label("G-code · program context");
-    egui::Frame::group(ui.style()).show(ui, |ui| {
+    egui::Frame::new().fill(theme::editor()).corner_radius(4).inner_margin(8).show(ui, |ui| {
+        ui.set_width(ui.available_width());
         let row_height = ui.text_style_height(&egui::TextStyle::Monospace);
         ui.set_min_height(
             ROWS as f32 * row_height + (ROWS - 1) as f32 * ui.spacing().item_spacing.y,
@@ -546,7 +536,7 @@ fn show_simulation_program(
             }
             let response = ui.add(egui::Label::new(text).truncate());
             response.on_hover_text(if active {
-                format!("Active line {number}\n{source_line}")
+                format!("{}\n{source_line}", i18n::format("Active line {}", &[&number.to_string()]))
             } else {
                 line
             });
@@ -599,27 +589,22 @@ fn show_simulation_path(
             }
         })
         .unwrap();
-    let travelled_color = if ui.visuals().dark_mode {
-        egui::Color32::LIGHT_GREEN
-    } else {
-        egui::Color32::from_rgb(25, 113, 70)
-    };
+    let travelled_color = theme::success();
     ui.horizontal_wrapped(|ui| {
-        ui.label("Toolpath");
-        ui.weak("— Planned");
+        procerion_ui::note(ui, tr("— Planned"));
         if status
             .is_some_and(|status| status.progress.is_some() || status.state == RunState::Complete)
         {
-            ui.colored_label(travelled_color, "━ Travelled");
+            ui.colored_label(travelled_color, tr("━ Travelled"));
         }
         let previous_projection = view.projection;
         egui::ComboBox::from_id_salt("simulation-projection")
             .selected_text(view.projection.map_or_else(
-                || format!("Auto ({})", automatic.label()),
+                || i18n::format("Auto ({})", &[automatic.label()]),
                 |value| value.label().into(),
             ))
             .show_ui(ui, |ui| {
-                ui.selectable_value(&mut view.projection, None, "Auto");
+                ui.selectable_value(&mut view.projection, None, tr("Auto"));
                 for value in Projection::ALL {
                     ui.selectable_value(&mut view.projection, Some(value), value.label());
                 }
@@ -628,31 +613,31 @@ fn show_simulation_path(
             view.fit();
         }
         if ui
-            .add_enabled(view.zoom_step > 0, egui::Button::new("Zoom out"))
+            .add_enabled(view.zoom_step > 0, egui::Button::new(tr("Zoom out")))
             .clicked()
         {
             view.zoom_step -= 1;
         }
         if ui
-            .add_enabled(view.zoom_step < 8, egui::Button::new("Zoom in"))
+            .add_enabled(view.zoom_step < 8, egui::Button::new(tr("Zoom in")))
             .clicked()
         {
             view.zoom_step += 1;
         }
-        if ui.button("Fit view").clicked() {
+        if ui.button(tr("Fit view")).clicked() {
             view.fit();
         }
     });
     let [u, v] = view.projection.unwrap_or(automatic).axes();
     let (rect, response) =
-        ui.allocate_exact_size(egui::vec2(ui.available_width(), 230.), egui::Sense::drag());
+        ui.allocate_exact_size(egui::vec2(ui.available_width(), 260.), egui::Sense::drag());
     let response = response.on_hover_cursor(egui::CursorIcon::Grab);
     if response.dragged() {
         ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
         view.pan += response.drag_delta();
     }
     let painter = ui.painter_at(rect);
-    painter.rect_filled(rect, 6., ui.visuals().extreme_bg_color);
+    painter.rect_filled(rect, 4., theme::editor());
     let bounds = [extents[u], extents[v]];
     let plot = rect.shrink(16.0_f32.min(rect.width() / 4.));
     let span = bounds.map(|[low, high]| (high - low).max(1.));
@@ -672,7 +657,7 @@ fn show_simulation_path(
         .collect();
     painter.add(egui::Shape::line(
         points,
-        egui::Stroke::new(1.5_f32, ui.visuals().weak_text_color()),
+        egui::Stroke::new(1.5_f32, theme::muted()),
     ));
     if let Some(status) = status {
         let completed = status.state == RunState::Complete;
@@ -743,18 +728,11 @@ impl StepTrace {
 
     fn show(&mut self, ui: &mut egui::Ui, now: Instant, fresh: bool) {
         ui.horizontal_wrapped(|ui| {
-            ui.strong("STEP readback · last 30 seconds");
             if self.held_at.is_some() {
-                if touch_button(ui, "Resume trace") {
+                if touch(ui, true, tr("Resume trace"), false) {
                     self.held_at = None;
                 }
-            } else if ui
-                .add_enabled(
-                    fresh && !self.samples.is_empty(),
-                    egui::Button::new("Hold trace").min_size(egui::vec2(112., 44.)),
-                )
-                .clicked()
-            {
+            } else if touch(ui, fresh && !self.samples.is_empty(), tr("Hold trace"), false) {
                 self.held_at = Some(now);
             }
         });
@@ -764,10 +742,10 @@ impl StepTrace {
             ui.allocate_exact_size(egui::vec2(ui.available_width(), 100.), egui::Sense::hover());
         let plot = rect.shrink2(egui::vec2(40.0_f32.min(rect.width() / 4.), 16.));
         let painter = ui.painter_at(rect);
-        painter.rect_filled(rect, 6., ui.visuals().extreme_bg_color);
-        let guide = egui::Stroke::new(1.0_f32, ui.visuals().widgets.noninteractive.bg_stroke.color);
-        let trace = egui::Stroke::new(2.0_f32, ui.visuals().selection.stroke.color);
-        let text = ui.visuals().text_color();
+        painter.rect_filled(rect, 4., theme::editor());
+        let guide = egui::Stroke::new(1.0_f32, theme::border());
+        let trace = egui::Stroke::new(2.0_f32, theme::accent());
+        let text = theme::muted();
         for (label, y) in [("ON", plot.top()), ("OFF", plot.bottom())] {
             painter.hline(plot.x_range(), y, guide);
             painter.text(
@@ -818,7 +796,7 @@ impl StepTrace {
             painter.circle_filled(point, 2., trace.color);
             previous = Some((at, point));
         }
-        ui.weak("Sampled by Watch. The trace can miss edges between reads.");
+        procerion_ui::note(ui, tr("Sampled by Watch. The trace can miss edges between reads."));
     }
 }
 
@@ -862,7 +840,7 @@ impl Live {
             })
             .collect();
         if profiles.is_empty() {
-            return Err("This file has no OpenPLC HTTPS profiles.".into());
+            return Err(tr("This file has no OpenPLC HTTPS profiles.").into());
         }
         self.profiles = profiles;
         self.error = None;
@@ -916,22 +894,22 @@ impl Live {
                     let mut pem = String::new();
                     std::fs::File::open(path)
                         .and_then(|file| file.take(65537).read_to_string(&mut pem))
-                        .map_err(|error| format!("Could not open CA certificate: {error}"))?;
+                        .map_err(|error| i18n::format("Could not open CA certificate: {}", &[&error.to_string()]))?;
                     if pem.len() > 65536 {
-                        return Err("CA certificate exceeds 64 KiB.".into());
+                        return Err(tr("CA certificate exceeds 64 KiB.").into());
                     }
                     options.ca_pem = Some(pem);
                 }
                 if use_saved_login {
                     let profile = plc_studio::profiles::Profile {
-                        name: saved_profile.ok_or("No Logic Studio profile is configured.")?,
+                        name: saved_profile.ok_or(tr("No Logic Studio profile is configured."))?,
                         adapter: "org.procerion.openplc".into(),
                         endpoint: options.endpoint.clone(),
                         username: options.username.clone(),
                         ..Default::default()
                     };
                     options.password = profile.password().map_err(|_| {
-                        "Windows could not find the saved login for this OpenPLC profile."
+                        tr("Windows could not find the saved login for this OpenPLC profile.")
                     })?;
                 }
                 let mut client = plc_runtime_client::RpcClient::spawn(&adapter)?;
@@ -976,16 +954,19 @@ impl Live {
                 }
                 Err(mpsc::TryRecvError::Disconnected) => {
                     self.disconnect();
-                    self.error = Some("OpenPLC polling ended.".into());
+                    self.error = Some(tr("OpenPLC polling ended.").into());
                 }
                 Err(mpsc::TryRecvError::Empty) => {}
             }
         }
-        if self.worker.is_some() {
-            if touch_button(ui, "Disconnect") {
-                self.disconnect();
-            }
-        } else {
+        if self.worker.is_none() {
+            procerion_ui::card(ui, tr("Connection to OpenPLC"), |ui| self.connection(ui, screen));
+        }
+        self.values(ui, screen);
+    }
+
+    /// Where the PLC is and who reads it.
+    fn connection(&mut self, ui: &mut egui::Ui, screen: &Definition) {
             ui.horizontal_wrapped(|ui| {
                 if !self.profiles.is_empty() {
                     let selected = self
@@ -997,7 +978,7 @@ impl Live {
                                 && self.saved_profile.as_deref()
                                     == profile.remember_password.then_some(profile.name.as_str())
                         })
-                        .map_or("Choose profile…", |profile| profile.name.as_str());
+                        .map_or(tr("Choose profile…"), |profile| profile.name.as_str());
                     let mut choice = None;
                     egui::ComboBox::from_id_salt("openplc-profile")
                         .selected_text(selected)
@@ -1013,7 +994,7 @@ impl Live {
                         self.apply_profile(profile);
                     }
                 }
-                if touch_button(ui, "Load Logic Studio profiles…") {
+                if touch(ui, true, tr("Load Logic Studio profiles…"), false) {
                     if let Some(path) = rfd::FileDialog::new()
                         .set_file_name("connections.toml")
                         .add_filter("Logic Studio profiles", &["toml"])
@@ -1029,52 +1010,58 @@ impl Live {
                     }
                 }
             });
-            egui::Grid::new("openplc-connection").show(ui, |ui| {
+            egui::Grid::new("openplc-connection").num_columns(2).spacing([16., 8.]).show(ui, |ui| {
                 if self.adapter.as_os_str().is_empty() {
-                    ui.label("OpenPLC adapter");
-                    if touch_button(ui, "Locate adapter…") {
+                    procerion_ui::column(ui, tr("OpenPLC adapter"));
+                    if touch(ui, true, tr("Locate adapter…"), false) {
                         if let Some(path) = rfd::FileDialog::new().pick_file() {
                             self.adapter = path;
                         }
                     }
                     ui.end_row();
                 }
-                ui.label("HTTPS address");
+                procerion_ui::column(ui, tr("HTTPS address"));
                 if ui
-                    .add(egui::TextEdit::singleline(&mut self.endpoint).desired_width(290.))
+                    .add(
+                        procerion_ui::field(&mut self.endpoint)
+                            .hint_text(procerion_ui::hint("https://192.168.1.10:8443"))
+                            .desired_width(300.),
+                    )
                     .changed()
                 {
                     self.saved_profile = None;
                     self.password.clear();
                 }
                 ui.end_row();
-                ui.label("Username");
-                if ui.text_edit_singleline(&mut self.username).changed() {
+                procerion_ui::column(ui, tr("Username"));
+                if ui.add(procerion_ui::field(&mut self.username).desired_width(300.)).changed() {
                     self.saved_profile = None;
                     self.password.clear();
                 }
                 ui.end_row();
-                ui.label("Password");
-                ui.add(egui::TextEdit::singleline(&mut self.password).password(true));
+                procerion_ui::column(ui, tr("Password"));
+                ui.add(procerion_ui::field(&mut self.password).password(true).desired_width(300.));
                 ui.end_row();
-                ui.label("CA certificate");
-                if touch_button(ui, "Choose PEM…") {
-                    if let Some(path) = rfd::FileDialog::new().pick_file() {
-                        self.ca = Some(path);
-                        self.ca_pem = None;
+                procerion_ui::column(ui, tr("CA certificate"));
+                ui.horizontal(|ui| {
+                    if ui.button(tr("Choose PEM…")).clicked() {
+                        if let Some(path) = rfd::FileDialog::new().pick_file() {
+                            self.ca = Some(path);
+                            self.ca_pem = None;
+                        }
                     }
-                }
-                if let Some(ca) = &self.ca {
-                    ui.label(ca.file_name().unwrap_or_default().to_string_lossy());
-                    if ui.button("Clear").clicked() {
-                        self.ca = None;
+                    if let Some(ca) = &self.ca {
+                        ui.label(ca.file_name().unwrap_or_default().to_string_lossy());
+                        if ui.button(tr("Clear")).clicked() {
+                            self.ca = None;
+                        }
+                    } else if self.ca_pem.is_some() {
+                        ui.label(tr("Embedded in the profile"));
+                        if ui.button(tr("Clear")).clicked() {
+                            self.ca_pem = None;
+                        }
                     }
-                } else if self.ca_pem.is_some() {
-                    ui.label("Embedded in the profile");
-                    if ui.button("Clear").clicked() {
-                        self.ca_pem = None;
-                    }
-                }
+                });
                 ui.end_row();
             });
             let ready = !self.adapter.as_os_str().is_empty()
@@ -1082,44 +1069,44 @@ impl Live {
                 && !self.username.trim().is_empty();
             ui.horizontal_wrapped(|ui| {
                 let use_saved = self.saved_profile.is_some()
-                    && ui
-                        .add_enabled(
-                            ready,
-                            egui::Button::new("Connect with saved login")
-                                .min_size(egui::vec2(180., 44.)),
-                        )
-                        .clicked();
-                let use_entered = ui
-                    .add_enabled(
-                        ready && !self.password.is_empty(),
-                        egui::Button::new("Connect read-only").min_size(egui::vec2(150., 44.)),
-                    )
-                    .clicked();
+                    && touch(ui, ready, tr("Connect with saved login"), true);
+                let use_entered = touch(
+                    ui,
+                    ready && !self.password.is_empty(),
+                    tr("Connect read-only"),
+                    self.saved_profile.is_none(),
+                );
                 if use_saved || use_entered {
                     if let (Some(map), Some(bindings)) = (&screen.openplc, &screen.watch) {
                         self.connect(map.clone(), bindings.clone(), use_saved);
                     }
                 }
             });
-        }
+    }
 
+    fn values(&mut self, ui: &mut egui::Ui, screen: &Definition) {
         let sample = self
             .sample
             .as_ref()
             .filter(|(time, _)| time.elapsed() < SAMPLE_MAX_AGE);
-        ui.add_space(12.);
         let (status, color) = if sample.is_some() {
-            ("Live PLC Watch", egui::Color32::LIGHT_GREEN)
+            (tr("Live PLC Watch"), theme::success())
         } else if self.worker.is_some() {
-            ("Waiting for fresh PLC data", egui::Color32::YELLOW)
+            (tr("Waiting for fresh PLC data"), theme::warning())
         } else {
-            ("Disconnected", egui::Color32::LIGHT_RED)
+            (tr("Disconnected"), theme::error())
         };
-        ui.colored_label(color, egui::RichText::new(status).strong().size(18.));
+        let mut disconnect = false;
+        ui.horizontal_wrapped(|ui| {
+            state_line(ui, status, color);
+            if self.worker.is_some() {
+                disconnect = touch(ui, true, tr("Disconnect"), false);
+            }
+        });
         if let Some(error) = &self.error {
-            ui.colored_label(egui::Color32::LIGHT_RED, error);
+            procerion_ui::message(ui, theme::error(), error, None);
         }
-        let labels = WatchBindings::LABELS;
+        let labels = WatchBindings::LABELS.map(tr);
         let cards = std::array::from_fn::<_, 4, _>(|index| {
             let value = sample
                 .and_then(|(_, values)| values[index].as_deref())
@@ -1140,13 +1127,13 @@ impl Live {
         show_cards(ui, &cards);
         match sample.and_then(|(_, values)| values[WatchBindings::FAULT].as_deref()) {
             Some("TRUE") => {
-                ui.colored_label(egui::Color32::LIGHT_RED, "Fault active");
+                procerion_ui::message(ui, theme::error(), tr("Fault active"), None);
             }
             Some("FALSE") => {
-                ui.label("No fault");
+                state_line(ui, tr("No fault"), theme::success());
             }
             _ => {
-                ui.weak("Fault status unavailable");
+                state_line(ui, tr("Fault status unavailable"), theme::muted());
             }
         }
         if let Some(bindings) = &screen.watch {
@@ -1155,8 +1142,8 @@ impl Live {
                 let stage = sample
                     .and_then(|(_, values)| values[WatchBindings::AXIS_STAGE].as_deref())
                     .and_then(|raw| WatchBindings::diagnostic_value(WatchBindings::AXIS_STAGE, raw))
-                    .unwrap_or("—");
-                ui.heading(format!("Axis stage · {stage}"));
+                    .map_or("—", tr);
+                ui.label(egui::RichText::new(i18n::format("Axis stage · {}", &[stage])).size(18.));
             }
             let diagnostics: Vec<_> = [
                 WatchBindings::COMMANDED_STEPS,
@@ -1169,18 +1156,23 @@ impl Live {
                 let value = sample
                     .and_then(|(_, values)| values[index].as_deref())
                     .and_then(|raw| WatchBindings::diagnostic_value(index, raw))
-                    .unwrap_or("—");
+                    .map_or("—", tr);
                 (labels[index], value.to_owned(), "")
             })
             .collect();
             if !diagnostics.is_empty() {
-                ui.add_space(12.);
                 show_cards(ui, &diagnostics);
             }
             if !paths[WatchBindings::STEP_READBACK].is_empty() {
-                ui.add_space(12.);
-                self.step_trace.show(ui, Instant::now(), sample.is_some());
+                let fresh = sample.is_some();
+                let trace = &mut self.step_trace;
+                procerion_ui::card(ui, tr("STEP readback · last 30 seconds"), |ui| {
+                    trace.show(ui, Instant::now(), fresh);
+                });
             }
+        }
+        if disconnect {
+            self.disconnect();
         }
         if self.worker.is_some() {
             ui.ctx().request_repaint_after(Duration::from_millis(100));
@@ -1231,7 +1223,7 @@ impl PendantControl {
                 Event::Connected => {
                     self.connected = true;
                     self.mpg = false;
-                    self.message = Some("Pendant connected. Press MPG mode to jog with the wheel.".into());
+                    self.message = Some(tr("Pendant connected. Press MPG mode to jog with the wheel.").into());
                 }
                 Event::Disconnected(reason) => {
                     if self.connected {
@@ -1255,8 +1247,8 @@ impl PendantControl {
                         Some(axis) if self.mpg => {
                             asks.push(Ask::Jog { axis, distance: f64::from(detents) * STEPS[self.step].0 });
                         }
-                        Some(_) => self.message = Some("Press MPG mode to jog with the wheel.".into()),
-                        None => self.message = Some(format!("The wheel does nothing in {}.", selector.label())),
+                        Some(_) => self.message = Some(tr("Press MPG mode to jog with the wheel.").into()),
+                        None => self.message = Some(i18n::format("The wheel does nothing in {}.", &[&selector.label()])),
                     },
                 },
                 Event::Pressed(key) => match key {
@@ -1265,7 +1257,7 @@ impl PendantControl {
                         Some(RunState::Running | RunState::Holding) => Some(Ask::Pause),
                         Some(RunState::Paused) => Some(Ask::Resume),
                         None => {
-                            self.message = Some("No job is staged.".into());
+                            self.message = Some(tr("No job is staged.").into());
                             None
                         }
                     }),
@@ -1282,16 +1274,16 @@ impl PendantControl {
                     }
                     Key::StepPlus => {
                         self.step = (self.step + 1) % STEPS.len();
-                        self.message = Some(format!("Jog step {} mm.", STEPS[self.step].0));
+                        self.message = Some(i18n::format("Jog step {} mm.", &[&STEPS[self.step].0.to_string()]));
                     }
                     Key::MpgMode => {
                         self.mpg = !self.mpg;
                         if !self.mpg {
                             asks.push(Ask::JogStop);
                         }
-                        self.message = Some(if self.mpg { "MPG mode: the wheel jogs." } else { "MPG mode off." }.into());
+                        self.message = Some(if self.mpg { tr("MPG mode: the wheel jogs.") } else { tr("MPG mode off.") }.into());
                     }
-                    other => self.message = Some(format!("{}: not supported yet.", other.label())),
+                    other => self.message = Some(i18n::format("{}: not supported yet.", &[&other.label()])),
                 },
                 Event::Released(_) => {}
             }
@@ -1312,26 +1304,30 @@ impl PendantControl {
         }
     }
 
+    /// The pendant's state in the status line; nothing on a panel without one.
     fn show(&self, ui: &mut egui::Ui) {
         if self.pendant.is_none() {
             return;
         }
-        ui.horizontal_wrapped(|ui| {
-            if self.connected {
-                ui.colored_label(egui::Color32::LIGHT_GREEN, "Pendant");
-                ui.label(format!(
-                    "{} · step {} mm · {}",
-                    self.selector.label(),
-                    STEPS[self.step].0,
-                    if self.mpg { "MPG on" } else { "MPG off" }
-                ));
+        if self.connected {
+            procerion_ui::dot(ui, theme::success());
+            ui.label(i18n::format(
+                "Pendant · {} · step {} mm",
+                &[&self.selector.label(), &STEPS[self.step].0.to_string()],
+            ));
+            let (text, color) = if self.mpg {
+                (tr("MPG on"), theme::accent())
             } else {
-                ui.weak("Pendant not connected");
-            }
-            if let Some(message) = &self.message {
-                ui.weak(message);
-            }
-        });
+                (tr("MPG off"), theme::muted())
+            };
+            procerion_ui::pill(ui, text, color);
+        } else {
+            procerion_ui::dot(ui, theme::muted());
+            procerion_ui::note(ui, tr("Pendant not connected"));
+        }
+        if let Some(message) = &self.message {
+            procerion_ui::note(ui, message);
+        }
     }
 }
 
@@ -1467,31 +1463,55 @@ impl Panel {
     }
 }
 
-fn touch_button(ui: &mut egui::Ui, label: &str) -> bool {
-    ui.add(egui::Button::new(label).min_size(egui::vec2(112., 44.)))
-        .clicked()
+/// A button for a finger: high, and in the accent colour when it is what the panel is for now.
+fn touch(ui: &mut egui::Ui, enabled: bool, label: &str, primary: bool) -> bool {
+    let button = if primary {
+        egui::Button::new(egui::RichText::new(label).color(theme::on_accent())).fill(theme::accent())
+    } else {
+        egui::Button::new(label)
+    };
+    ui.add_enabled(enabled, button.min_size(egui::vec2(112., 44.))).clicked()
+}
+
+/// The state the panel is in, large enough to be read from the machine.
+fn state_line(ui: &mut egui::Ui, text: &str, color: egui::Color32) {
+    ui.horizontal(|ui| {
+        procerion_ui::dot(ui, color);
+        ui.label(egui::RichText::new(text).strong().size(18.).color(color));
+    });
+}
+
+fn axis_cards(position: Option<[f64; 3]>) -> [(&'static str, String, &'static str); 3] {
+    std::array::from_fn(|index| {
+        let value = position.map_or_else(|| "—".into(), |position| format!("{:.3}", position[index]));
+        (["X", "Y", "Z"][index], value, "mm")
+    })
 }
 
 fn value_card(ui: &mut egui::Ui, title: &str, value: String, unit: &str) {
-    egui::Frame::group(ui.style())
-        .inner_margin(16.)
+    egui::Frame::new()
+        .fill(theme::panel())
+        .stroke(egui::Stroke::new(1_f32, theme::border()))
+        .corner_radius(6)
+        .inner_margin(12)
         .show(ui, |ui| {
-            ui.set_min_width((ui.available_width()).max(1.));
-            ui.label(title);
-            ui.label(
-                egui::RichText::new(value)
-                    .monospace()
-                    .size(30.)
-                    .color(egui::Color32::WHITE),
-            );
-            ui.weak(unit);
+            ui.set_width(ui.available_width());
+            let axis = ["X", "Y", "Z"].iter().position(|name| *name == title);
+            let color = axis.map_or(theme::muted(), theme::axis);
+            ui.label(egui::RichText::new(title).size(15.).color(color));
+            ui.horizontal(|ui| {
+                ui.label(egui::RichText::new(value).monospace().size(30.).color(theme::text()));
+                procerion_ui::note(ui, unit);
+            });
         });
 }
 
 fn show_cards(ui: &mut egui::Ui, cards: &[(&str, String, &str)]) {
     let width = ui.available_width();
     let columns = if width >= 820. {
-        4
+        cards.len().clamp(1, 4)
+    } else if width >= 560. && cards.len() == 3 {
+        3
     } else if width >= 410. {
         2
     } else {
@@ -1503,7 +1523,6 @@ fn show_cards(ui: &mut egui::Ui, cards: &[(&str, String, &str)]) {
                 value_card(cell, title, value.clone(), unit);
             }
         });
-        ui.add_space(6.);
     }
 }
 
@@ -1526,162 +1545,194 @@ impl eframe::App for Panel {
             }
             ctx.request_repaint_after(Duration::from_millis(50));
         }
-        egui::CentralPanel::default().show(ctx, |ui| {
-            egui::ScrollArea::vertical().show(ui, |ui| {
-                ui.horizontal_wrapped(|ui| {
-                    if !self.simulation.visible() {
-                        ui.menu_button("Simulation connection", |ui| {
-                            ui.label("TCP address (leave empty for local process)");
-                            ui.add(egui::TextEdit::singleline(&mut self.simulation.network_address)
-                                .hint_text("127.0.0.1:8765"));
-                        });
-                    }
-                    if ui.add_enabled(!self.simulation.running() && self.simulation.pending_stage.is_none(), egui::Button::new("Open simulation job…")
-                        .min_size(egui::vec2(180., 44.))).clicked() {
-                        if let Some(path) = rfd::FileDialog::new().add_filter("CNC simulation job", &["json"]).pick_file() {
-                            self.simulation.stage(&path);
-                            if self.simulation.pending_stage == Some(true) {
-                                self.live.disconnect();
-                            }
-                        }
-                    }
-                    if self.simulation.visible() && touch_button(ui, "Close simulation") {
-                        self.simulation = Simulation {
-                            network_address: std::mem::take(&mut self.simulation.network_address),
-                            ..Simulation::default()
-                        };
-                    }
-                });
-                self.pendant.show(ui);
-                if self.simulation.visible() {
-                    self.simulation.show(ui);
-                    return;
-                }
-                ui.heading(egui::RichText::new(&self.screen.title).size(30.));
-                ui.label(if self.screen.openplc.is_some() { "OpenPLC · Read-only Watch" }
-                    else { "Virtual CNC signals" });
-                ui.add_space(12.);
-                ui.horizontal_wrapped(|ui| {
-                    if touch_button(ui, "Open screen…") {
-                        if let Some(path) = rfd::FileDialog::new()
-                            .add_filter("CNC panel", &["json"])
-                            .pick_file()
-                        {
-                            self.live.disconnect();
-                            self.live.password.clear();
-                            match open_screen(&path) {
-                                Ok(screen) => {
-                                    self.screen = screen;
-                                    self.file_error = None;
-                                }
-                                Err(error) => self.file_error = Some(error),
-                            }
-                        }
-                    }
-                    let label = if self.fullscreen {
-                        "Exit fullscreen"
+        self.frame(ctx, now);
+        if self.connected && self.screen.watch.is_none() && self.file_error.is_none() {
+            ctx.request_repaint_after(Duration::from_millis(100));
+        }
+    }
+}
+
+impl Panel {
+    /// One frame of the window.
+    fn frame(&mut self, ctx: &egui::Context, now: Instant) {
+        procerion_ui::follow(ctx);
+        let bar = |vertical| {
+            egui::Frame::new().fill(theme::panel()).inner_margin(egui::Margin::symmetric(14, vertical))
+        };
+        egui::TopBottomPanel::top("cnc-panel-top").frame(bar(8)).show(ctx, |ui| self.commands(ctx, ui));
+        egui::TopBottomPanel::bottom("cnc-panel-status").frame(bar(4)).show(ctx, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                let source = if self.simulation.visible() {
+                    if self.simulation.network_address.trim().is_empty() {
+                        tr("Local CNC simulation runtime").to_owned()
                     } else {
-                        "Fullscreen"
-                    };
-                    if touch_button(ui, label) {
-                        self.fullscreen = !self.fullscreen;
-                        ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.fullscreen));
+                        i18n::format("CNC runtime · {}", &[self.simulation.network_address.trim()])
                     }
-                });
-                if let Some(error) = &self.file_error {
-                    ui.colored_label(egui::Color32::LIGHT_RED, error);
-                    return;
-                }
-                if self.screen.openplc.is_some() {
-                    self.live.show(ui, &self.screen);
-                    return;
-                }
-                if self.screen.watch.is_some() {
-                    ui.label("Export an OpenPLC panel from Logic Studio to use these PLC Watch bindings.");
-                    return;
-                }
-                ui.horizontal_wrapped(|ui| {
-                    let label = if self.connected {
-                        "Disconnect demo"
-                    } else {
-                        "Connect demo"
-                    };
-                    if touch_button(ui, label) {
-                        self.connected = !self.connected;
-                        self.last_sample = None;
-                        self.stalled = false;
-                    }
-                    if self.connected {
-                        let label = if self.stalled {
-                            "Resume updates"
-                        } else {
-                            "Pause updates"
-                        };
-                        if touch_button(ui, label) {
-                            self.stalled = !self.stalled;
-                        }
-                        let label = if self.fault {
-                            "Clear demo fault"
-                        } else {
-                            "Simulate fault"
-                        };
-                        if touch_button(ui, label) {
-                            self.fault = !self.fault;
-                        }
-                    }
-                });
-                self.update_sample(now);
-                let sample = self.fresh_sample(now);
-                ui.add_space(12.);
-                let (status, color) = if !self.connected {
-                    ("Disconnected", egui::Color32::LIGHT_RED)
-                } else if sample.is_none() {
-                    ("Stale data", egui::Color32::YELLOW)
+                } else if self.screen.openplc.is_some() {
+                    tr("OpenPLC · Read-only Watch").to_owned()
                 } else {
-                    ("Live demo", egui::Color32::LIGHT_GREEN)
+                    tr("Virtual CNC signals").to_owned()
                 };
-                ui.colored_label(color, egui::RichText::new(status).strong().size(18.));
-                ui.add_space(8.);
-                let mut cards: Vec<_> = self
-                    .screen
-                    .positions
-                    .iter()
-                    .map(|binding| {
-                        (
-                            binding.label(),
-                            sample.map_or_else(
-                                || "—".into(),
-                                |value| format!("{:.3}", binding.read(value)),
-                            ),
-                            "mm",
-                        )
-                    })
-                    .collect();
-                let binding = self.screen.spindle;
-                cards.push((
-                    binding.label(),
-                    sample
-                        .map_or_else(|| "—".into(), |value| format!("{:.0}", binding.read(value))),
-                    "rpm",
-                ));
-                show_cards(ui, &cards);
-                ui.add_space(12.);
-                match sample {
-                    Some(value) if value.fault => {
-                        ui.colored_label(egui::Color32::LIGHT_RED, "Spindle fault · Virtual drive");
+                procerion_ui::note(ui, source);
+                if self.pendant.pendant.is_some() {
+                    ui.separator();
+                }
+                self.pendant.show(ui);
+            });
+        });
+        let page = egui::Frame::new().fill(theme::editor()).inner_margin(egui::Margin::symmetric(14, 12));
+        egui::CentralPanel::default().frame(page).show(ctx, |ui| {
+            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+                ui.spacing_mut().item_spacing.y = 8.;
+                self.contents(ui, now);
+            });
+        });
+    }
+
+    /// The title and the panel's commands.
+    fn commands(&mut self, ctx: &egui::Context, ui: &mut egui::Ui) {
+        ui.horizontal_wrapped(|ui| {
+            let (rect, _) = ui.allocate_exact_size(egui::vec2(26., 44.), egui::Sense::hover());
+            theme::mill(ui.painter(), egui::Rect::from_center_size(rect.center(), egui::vec2(24., 24.)));
+            let title = self.simulation.job.as_ref().map_or(&self.screen.title, |job| &job.title);
+            // The standard title follows the language; one the user wrote stands as it is.
+            let standard = *title == Definition::default().title;
+            let title = if standard { tr("CNC operator panel") } else { title };
+            ui.label(egui::RichText::new(title).size(22.));
+            ui.separator();
+            let free = !self.simulation.running() && self.simulation.pending_stage.is_none();
+            if touch(ui, free, tr("Open simulation job…"), false) {
+                if let Some(path) = rfd::FileDialog::new().add_filter("CNC simulation job", &["json"]).pick_file() {
+                    self.simulation.stage(&path);
+                    if self.simulation.pending_stage == Some(true) {
+                        self.live.disconnect();
                     }
-                    Some(_) => {
-                        ui.label("Spindle ready");
+                }
+            }
+            if self.simulation.visible() {
+                if touch(ui, true, tr("Close simulation"), false) {
+                    self.simulation = Simulation {
+                        network_address: std::mem::take(&mut self.simulation.network_address),
+                        ..Simulation::default()
+                    };
+                }
+            } else {
+                if touch(ui, true, tr("Open screen…"), false) {
+                    self.open_screen_file();
+                }
+                let button = egui::Button::new(tr("Simulation connection")).min_size(egui::vec2(112., 44.));
+                egui::menu::menu_custom_button(ui, button, |ui| {
+                    procerion_ui::column(ui, tr("TCP address of the CNC runtime"));
+                    ui.add(
+                        procerion_ui::field(&mut self.simulation.network_address)
+                            .hint_text(procerion_ui::hint("127.0.0.1:8765"))
+                            .desired_width(240.),
+                    );
+                    procerion_ui::note(ui, tr("Empty: a simulation on this computer."));
+                });
+            }
+            let label = if self.fullscreen { tr("Exit fullscreen") } else { tr("Fullscreen") };
+            if touch(ui, true, label, false) {
+                self.fullscreen = !self.fullscreen;
+                ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.fullscreen));
+            }
+        });
+    }
+
+    fn open_screen_file(&mut self) {
+        let Some(path) = rfd::FileDialog::new().add_filter("CNC panel", &["json"]).pick_file() else {
+            return;
+        };
+        self.live.disconnect();
+        self.live.password.clear();
+        match open_screen(&path) {
+            Ok(screen) => {
+                self.screen = screen;
+                self.file_error = None;
+            }
+            Err(error) => self.file_error = Some(error),
+        }
+    }
+
+    fn contents(&mut self, ui: &mut egui::Ui, now: Instant) {
+        if self.simulation.visible() {
+            self.simulation.show(ui);
+            return;
+        }
+        if let Some(error) = &self.file_error {
+            procerion_ui::message(ui, theme::error(), error, None);
+            return;
+        }
+        if self.screen.openplc.is_some() {
+            self.live.show(ui, &self.screen);
+            return;
+        }
+        if self.screen.watch.is_some() {
+            procerion_ui::empty(
+                ui,
+                theme::mill,
+                tr("The screen has no PLC build"),
+                tr("Export an OpenPLC panel from Logic Studio to use these PLC Watch bindings."),
+                None,
+            );
+            return;
+        }
+        self.demo(ui, now);
+    }
+
+    /// Without a PLC or a job: moving values that show what the panel looks like.
+    fn demo(&mut self, ui: &mut egui::Ui, now: Instant) {
+        self.update_sample(now);
+        let sample = self.fresh_sample(now);
+        let (status, color) = if !self.connected {
+            (tr("Disconnected"), theme::error())
+        } else if sample.is_none() {
+            (tr("Stale data"), theme::warning())
+        } else {
+            (tr("Live demo"), theme::success())
+        };
+        state_line(ui, status, color);
+        let mut cards: Vec<_> = self
+            .screen
+            .positions
+            .iter()
+            .map(|binding| {
+                let value = sample.map_or_else(|| "—".into(), |value| format!("{:.3}", binding.read(value)));
+                (tr(binding.label()), value, "mm")
+            })
+            .collect();
+        let binding = self.screen.spindle;
+        let speed = sample.map_or_else(|| "—".into(), |value| format!("{:.0}", binding.read(value)));
+        cards.push((tr(binding.label()), speed, "rpm"));
+        show_cards(ui, &cards);
+        match sample {
+            Some(value) if value.fault => {
+                procerion_ui::message(ui, theme::error(), tr("Spindle fault · Virtual drive"), None);
+            }
+            Some(_) => state_line(ui, tr("Spindle ready"), theme::success()),
+            None => state_line(ui, tr("Spindle status unavailable"), theme::muted()),
+        }
+        procerion_ui::card(ui, tr("Try the panel"), |ui| {
+            procerion_ui::note(ui, tr("The values are made up. See what the panel shows when the connection or the drive fails."));
+            ui.horizontal_wrapped(|ui| {
+                let label = if self.connected { tr("Disconnect demo") } else { tr("Connect demo") };
+                if touch(ui, true, label, false) {
+                    self.connected = !self.connected;
+                    self.last_sample = None;
+                    self.stalled = false;
+                }
+                if self.connected {
+                    let label = if self.stalled { tr("Resume updates") } else { tr("Pause updates") };
+                    if touch(ui, true, label, false) {
+                        self.stalled = !self.stalled;
                     }
-                    None => {
-                        ui.weak("Spindle status unavailable");
+                    let label = if self.fault { tr("Clear demo fault") } else { tr("Simulate fault") };
+                    if touch(ui, true, label, false) {
+                        self.fault = !self.fault;
                     }
                 }
             });
         });
-        if self.connected && self.screen.watch.is_none() && self.file_error.is_none() {
-            ctx.request_repaint_after(Duration::from_millis(100));
-        }
     }
 }
 
@@ -1725,6 +1776,13 @@ fn main() -> eframe::Result {
         return procerion_cnc::simulation::serve_tcp(&address)
             .map_err(|error| eframe::Error::AppCreation(Box::new(error)));
     }
+    // No screen or job first: what stands there is an option.
+    let (path, first) = match path {
+        Some(first) if first.to_string_lossy().starts_with("--") => (None, Some(first)),
+        path => (path, None),
+    };
+    let mut args = first.into_iter().chain(args);
+    i18n::load();
     let mut cnc_runtime = None;
     let mut endpoint = None;
     let mut username = None;
@@ -1734,6 +1792,8 @@ fn main() -> eframe::Result {
     while let Some(flag) = args.next() {
         match flag.to_str() {
             Some("--no-pendant") => no_pendant = true,
+            // Read by i18n::load.
+            Some("--language") => drop(args.next()),
             Some("--cnc-runtime") => {
                 cnc_runtime = args.next().and_then(|value| value.into_string().ok())
             }
@@ -1749,10 +1809,11 @@ fn main() -> eframe::Result {
     eframe::run_native(
         "Procerion CNC Panel",
         eframe::NativeOptions {
-            viewport: egui::ViewportBuilder::default().with_inner_size([900., 550.]),
+            viewport: egui::ViewportBuilder::default().with_inner_size([1000., 720.]).with_min_inner_size([420., 400.]),
             ..Default::default()
         },
-        Box::new(move |_| {
+        Box::new(move |creation| {
+            procerion_ui::start(&creation.egui_ctx);
             let screen_path = path.as_deref().map(Path::new);
             let job_path =
                 screen_path.filter(|path| path.to_string_lossy().ends_with(".cnc-sim.json"));
@@ -1843,6 +1904,62 @@ mod tests {
         simulation.pending_stage = Some(false);
         simulation.apply_event(status());
         assert_eq!(simulation.pending_stage, Some(false));
+    }
+
+    /// Draws the window to look at: `PROCERION_UI_PREVIEW` is the folder.
+    #[test]
+    #[ignore]
+    fn write_previews_of_the_window() {
+        use procerion_cnc::simulation::Move;
+        use procerion_ui::preview;
+        let out = preview::folder().expect("PROCERION_UI_PREVIEW");
+        let _ = tr("Auto");
+        procerion_i18n::set_code(&std::env::var("PROCERION_LANGUAGE").unwrap_or_default());
+        let step = |line, to| Move { line, dwell: false, seconds: 2., to };
+        let source = "(Pocket)\nG21 G90\nG0 X20 Y20 Z10\nG1 X120 Y20 F1200\nG1 X120 Y80\nG1 X20 Y80\nG1 X20 Y20\nM30";
+        let moves = vec![
+            step(3, [20., 20., 10.]),
+            step(4, [120., 20., 10.]),
+            step(5, [120., 80., 10.]),
+            step(6, [20., 80., 10.]),
+            step(7, [20., 20., 10.]),
+        ];
+        let job = Job::new("Pocket".into(), source.into(), [[0., 600.]; 3], moves).unwrap();
+        for (look, palette) in [("dark", procerion_ui::Palette::DARK), ("light", procerion_ui::Palette::LIGHT)] {
+            let draw = |name: &str, size: [f32; 2], panel: &mut Panel| {
+                let ctx = egui::Context::default();
+                procerion_ui::fix(&ctx, palette);
+                let svg = preview::render(&ctx, size.into(), |ctx| panel.frame(ctx, Instant::now()));
+                std::fs::write(out.join(format!("panel-{look}-{name}.svg")), svg).unwrap();
+            };
+            let mut panel = Panel::new(None);
+            draw("demo", [1000., 560.], &mut panel);
+            draw("small", [480., 760.], &mut panel);
+            panel.simulation.job = Some(job.clone());
+            panel.simulation.refusal = Some("Let the jogged axis stop before a start.".into());
+            panel.simulation.telemetry = Some((
+                Instant::now(),
+                Telemetry {
+                    revision: job.revision.clone(),
+                    state: RunState::Holding,
+                    line: Some(5),
+                    dwell: false,
+                    progress: serde_json::from_value(serde_json::json!({"elapsed_seconds": 4.6, "total_seconds": 10.0})).ok(),
+                    position: [120., 42., 10.],
+                    step: Some(2),
+                    reason: Some("Feed hold from the PLC.".into()),
+                    speed_mm_min: 840.,
+                    override_percent: 90.,
+                },
+            ));
+            draw("job", [1000., 1080.], &mut panel);
+            let mut panel = Panel::new(None);
+            let map = procerion_cnc::visu::OpenPlcMap { md5: String::new(), variables: Vec::new() };
+            panel.screen.openplc = Some(map);
+            let path = |name: &str| format!("Main.{name}");
+            panel.screen.watch = Some(WatchBindings { axis_stage: path("Stage"), step_readback: path("Step"), commanded_steps: path("Steps"), ..Default::default() });
+            draw("openplc", [1000., 900.], &mut panel);
+        }
     }
 
     #[test]

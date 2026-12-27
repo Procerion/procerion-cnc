@@ -2,7 +2,7 @@
 
 const MAX_PROGRAM_BYTES: usize = 512 * 1024;
 use crate::theme;
-use eframe::egui::{self, Color32, RichText, Stroke, Vec2};
+use eframe::egui::{self, RichText, Stroke, Vec2};
 use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Machine {
@@ -37,6 +37,14 @@ impl Machine {
 pub enum Visu {
     Standard,
     Compact,
+}
+impl Visu {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Standard => "CNC Standard",
+            Self::Compact => "CNC Compact",
+        }
+    }
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -255,24 +263,26 @@ fn panel() -> egui::Frame {
     egui::Frame::new()
         .fill(theme::panel())
         .stroke(Stroke::new(1_f32, theme::border()))
-        .corner_radius(9)
-        .inner_margin(14)
+        .corner_radius(6)
+        .inner_margin(12)
 }
 fn tag(ui: &mut egui::Ui, text: &str) {
-    egui::Frame::new()
-        .fill(theme::toolbar())
-        .corner_radius(4)
-        .inner_margin(egui::Margin::symmetric(8, 4))
-        .show(ui, |ui| {
-            ui.label(RichText::new(text).small().color(theme::accent()));
-        });
+    procerion_ui::pill(ui, text, theme::accent());
+}
+/// The question a step of the setup asks, and what it is for.
+fn step_title(ui: &mut egui::Ui, title: &str, text: &str) {
+    ui.label(RichText::new(title).size(18.));
+    ui.label(RichText::new(text).color(theme::muted()));
+    ui.add_space(6.);
 }
 pub fn setup(ui: &mut egui::Ui, config: &mut Configuration, step: usize) {
     match step {
         0 => {
-            ui.heading(crate::i18n::tr("What are you building?"));
-            ui.label(crate::i18n::tr("Choose a machine layout. Start offline, then commission with a supported motion runtime."));
-            ui.add_space(12.);
+            step_title(
+                ui,
+                crate::i18n::tr("What are you building?"),
+                crate::i18n::tr("Choose a machine layout. The preview is offline; the CNC engine on the PLC runs the machine."),
+            );
             let count = if ui.available_width() > 650. { 3 } else { 1 };
             for chunk in [Machine::Milling, Machine::Cutting, Machine::Lathe].chunks(count) {
                 ui.columns(count, |columns| {
@@ -288,7 +298,8 @@ pub fn setup(ui: &mut egui::Ui, config: &mut Configuration, step: usize) {
                                 },
                             ))
                             .show(ui, |ui| {
-                                ui.set_min_height(96.);
+                                ui.set_width(ui.available_width());
+                                ui.set_min_height(84.);
                                 ui.label(
                                     RichText::new(match machine {
                                         Machine::Milling => "X · Y · Z",
@@ -299,7 +310,7 @@ pub fn setup(ui: &mut egui::Ui, config: &mut Configuration, step: usize) {
                                     .color(theme::accent()),
                                 );
                                 ui.strong(machine.label());
-                                ui.small(machine.detail());
+                                procerion_ui::note(ui, machine.detail());
                             });
                         if ui
                             .interact(
@@ -321,18 +332,16 @@ pub fn setup(ui: &mut egui::Ui, config: &mut Configuration, step: usize) {
                 });
                 ui.add_space(8.);
             }
-            ui.add_space(10.);
-            ui.label(crate::i18n::tr("Project name"));
-            ui.add(
-                egui::TextEdit::singleline(&mut config.name)
-                    .desired_width(ui.available_width())
-                    .char_limit(128),
-            );
+            name_field(ui, config);
         }
         1 => {
-            ui.heading(crate::i18n::tr("Give your axes room to move"));
+            step_title(
+                ui,
+                crate::i18n::tr("Give your axes room to move"),
+                crate::i18n::tr("Define the planning envelope in millimetres. The axes' speed and acceleration are set up for the CNC engine on the PLC."),
+            );
             ui.horizontal_wrapped(|ui| {
-                ui.label(crate::i18n::tr("Preview rapid rate"));
+                procerion_ui::column(ui, crate::i18n::tr("Preview rapid rate"));
                 ui.add(
                     egui::DragValue::new(&mut config.rapid_mm_min)
                         .range(1..=50000)
@@ -340,8 +349,7 @@ pub fn setup(ui: &mut egui::Ui, config: &mut Configuration, step: usize) {
                 )
                 .on_hover_text(crate::i18n::tr("Constant G0 rate used to estimate preview time"));
             });
-            ui.label(crate::i18n::tr("Define the planning envelope in millimetres. Drive setup and physical homing are configured with a motion runtime."));
-            ui.add_space(12.);
+            ui.add_space(6.);
             if ui.available_width() >= 760. {
                 ui.columns(2, |columns| {
                     axis_fields(&mut columns[0], config);
@@ -354,22 +362,22 @@ pub fn setup(ui: &mut egui::Ui, config: &mut Configuration, step: usize) {
             }
         }
         2 => {
-            ui.heading(crate::i18n::tr("Your operator workspace"));
-            ui.label(
+            step_title(
+                ui,
+                crate::i18n::tr("Your operator workspace"),
                 crate::i18n::tr("A virtual operator preview is included. Pick the layout that suits your screen."),
             );
-            ui.add_space(12.);
             let count = if ui.available_width() >= 620. { 2 } else { 1 };
             ui.columns(count, |columns| {
                 for (index, (style, title, detail)) in [
                     (
                         Visu::Standard,
-                        "CNC Standard",
+                        Visu::Standard.name(),
                         crate::i18n::tr("Program, toolpath and axis positions"),
                     ),
                     (
                         Visu::Compact,
-                        "CNC Compact",
+                        Visu::Compact.name(),
                         crate::i18n::tr("Toolpath first, program on demand"),
                     ),
                 ]
@@ -377,40 +385,76 @@ pub fn setup(ui: &mut egui::Ui, config: &mut Configuration, step: usize) {
                 .enumerate()
                 {
                     let ui = &mut columns[index % count];
-                    panel().show(ui, |ui| {
-                        ui.set_min_width((ui.available_width() - 20.).max(1.));
-                        ui.set_min_height(135.);
-                        ui.selectable_value(&mut config.visu, style, RichText::new(title).strong());
-                        ui.label(detail);
+                    let selected = config.visu == style;
+                    let (width, color) =
+                        if selected { (2_f32, theme::accent()) } else { (1_f32, theme::border()) };
+                    let frame = panel().stroke(Stroke::new(width, color)).show(ui, |ui| {
+                        ui.set_width(ui.available_width());
+                        ui.strong(title);
+                        procerion_ui::note(ui, detail);
                         mini_preview(ui, style);
                     });
+                    if ui
+                        .interact(frame.response.rect, ui.id().with(title), egui::Sense::click())
+                        .on_hover_cursor(egui::CursorIcon::PointingHand)
+                        .clicked()
+                    {
+                        config.visu = style;
+                    }
                 }
             });
-            ui.add_space(14.);
-            tag(ui, crate::i18n::tr("OFFLINE PREVIEW"));
-            ui.label(crate::i18n::tr("Play, pause and inspect the example. Physical panel, MPG and machine control become available through motion integrations."));
+            ui.add_space(6.);
+            procerion_ui::note(ui, crate::i18n::tr("Play, pause and inspect the example. The operator panel is a program of its own and can have a pendant."));
         }
         _ => {
-            ui.heading(crate::i18n::tr("Your CNC workspace is prepared"));
-            ui.label(crate::i18n::tr("Review the setup, then open the operator preview."));
-            ui.add_space(12.);
-            panel().show(ui,|ui|{ui.heading(&config.name);ui.label(config.machine.label());ui.horizontal_wrapped(|ui|{for axis in &config.axes {tag(ui,&format!("{} · {} mm",axis.name,axis.travel_mm));}tag(ui,if config.visu==Visu::Standard{"CNC Standard"}else{"CNC Compact"});});ui.add_space(10.);ui.label(crate::i18n::tr("Included: machine setup, example G0/G1 program, toolpath preview and virtual position display."));ui.small(crate::i18n::tr("Execution: offline preview. Existing PLC request/status sources are included separately; a motion runtime is needed to control a machine."));});
+            step_title(
+                ui,
+                crate::i18n::tr("Your CNC workspace is prepared"),
+                crate::i18n::tr("Review the setup, then open the operator preview."),
+            );
+            procerion_ui::card(ui, &config.name, |ui| {
+                if config.name != config.machine.label() {
+                    ui.label(config.machine.label());
+                }
+                ui.horizontal_wrapped(|ui| {
+                    for axis in &config.axes {
+                        tag(ui, &format!("{} · {} mm", axis.name, axis.travel_mm));
+                    }
+                    tag(ui, config.visu.name());
+                });
+                ui.add_space(6.);
+                ui.label(crate::i18n::tr("Included: machine setup, example G0/G1 program, toolpath preview and virtual position display."));
+                procerion_ui::note(ui, crate::i18n::tr("The preview does not control the machine. The CNC engine does; it is set up under the PLC in Studio."));
+            });
         }
     }
+}
+/// Where X, Y and Z stand in a position.
+fn axis_index(name: &str) -> usize {
+    match name {
+        "X" => 0,
+        "Y" => 1,
+        _ => 2,
+    }
+}
+fn name_field(ui: &mut egui::Ui, config: &mut Configuration) {
+    procerion_ui::column(ui, crate::i18n::tr("Project name"));
+    let width = ui.available_width().min(460.);
+    ui.add(procerion_ui::field(&mut config.name).desired_width(width).char_limit(128));
 }
 fn axis_fields(ui: &mut egui::Ui, config: &mut Configuration) {
     egui::Grid::new("motion-axes")
         .striped(true)
-        .spacing(Vec2::new(22., 14.))
+        .spacing(Vec2::new(18., 10.))
         .show(ui, |ui| {
-            ui.strong(crate::i18n::tr("Axis"));
-            ui.strong(crate::i18n::tr("Travel (mm)"));
-            ui.strong(crate::i18n::tr("Work zero (mm)"))
+            procerion_ui::column(ui, crate::i18n::tr("Axis"));
+            procerion_ui::column(ui, crate::i18n::tr("Travel (mm)"));
+            procerion_ui::column(ui, crate::i18n::tr("Work zero (mm)"))
                 .on_hover_text(crate::i18n::tr("Distance from the lower travel limit to program zero"));
-            ui.strong(crate::i18n::tr("Planned home"));
+            procerion_ui::column(ui, crate::i18n::tr("Planned home"));
             ui.end_row();
             for axis in &mut config.axes {
-                ui.label(RichText::new(&axis.name).size(23.).color(theme::accent()));
+                ui.label(RichText::new(&axis.name).size(20.).color(theme::axis(axis_index(&axis.name))));
                 if ui
                     .add(egui::DragValue::new(&mut axis.travel_mm).range(1..=100000))
                     .changed()
@@ -435,8 +479,7 @@ fn axis_fields(ui: &mut egui::Ui, config: &mut Configuration) {
         });
 }
 fn envelope_preview(ui: &mut egui::Ui, config: &Configuration) {
-    panel().show(ui, |ui| {
-        ui.strong(crate::i18n::tr("Planned working envelope"));
+    procerion_ui::card(ui, crate::i18n::tr("Planned working envelope"), |ui| {
         let (rect, _) =
             ui.allocate_exact_size(Vec2::new(ui.available_width(), 185.), egui::Sense::hover());
         let painter = ui.painter_at(rect);
@@ -460,7 +503,7 @@ fn envelope_preview(ui: &mut egui::Ui, config: &Configuration) {
                 );
             }
         }
-        for (i, axis) in config.axes.iter().enumerate() {
+        for axis in &config.axes {
             let direction = match axis.name.as_str() {
                 "X" => x,
                 "Y" => y,
@@ -472,11 +515,7 @@ fn envelope_preview(ui: &mut egui::Ui, config: &Configuration) {
                     }
                 }
             };
-            let color = [
-                Color32::from_rgb(235, 127, 101),
-                Color32::from_rgb(117, 201, 151),
-                Color32::from_rgb(106, 174, 240),
-            ][i];
+            let color = theme::axis(axis_index(&axis.name));
             painter.arrow(origin, direction, Stroke::new(2_f32, color));
             painter.text(
                 origin + direction * 1.15,
@@ -491,7 +530,8 @@ fn envelope_preview(ui: &mut egui::Ui, config: &Configuration) {
                 tag(ui, &format!("{} · {} mm", axis.name, axis.travel_mm));
             }
         });
-        ui.small(
+        procerion_ui::note(
+            ui,
             crate::i18n::tr("Diagram is schematic. Home directions are planning settings, not a homed machine."),
         );
     });
@@ -695,7 +735,10 @@ pub struct Preview {
     view: View,
     pan: Vec2,
     pending_program: Option<ProgramCandidate>,
-    file_message: Option<String>,
+    /// What the preview says of the program under review: its blocks and seconds.
+    reviewed: Option<Result<(usize, f64), String>>,
+    /// What became of a file: whether it went well, and the text.
+    file_message: Option<(bool, String)>,
     jump_line: Option<usize>,
     goto_line: String,
     search: String,
@@ -803,11 +846,13 @@ fn toolpath(
     path: Option<&Toolpath>,
     config: &Configuration,
     state: &mut Preview,
+    height: f32,
 ) {
-    let size = Vec2::new(ui.available_width().max(1.), 330.);
+    let size = Vec2::new(ui.available_width().max(1.), height);
     let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click_and_drag());
     let painter = ui.painter_at(rect);
-    painter.rect_filled(rect, 8, theme::editor());
+    painter.rect_filled(rect, 4, theme::editor());
+    let grid = theme::border().gamma_multiply(if procerion_ui::light() { 0.3 } else { 0.45 });
     for i in -8..=8 {
         let d = i as f32 * 32.;
         if state.view != View::Isometric {
@@ -816,14 +861,14 @@ fn toolpath(
                     egui::pos2(rect.left(), rect.center().y + d),
                     egui::pos2(rect.right(), rect.center().y + d),
                 ],
-                Stroke::new(1_f32, theme::border().gamma_multiply(0.45)),
+                Stroke::new(1_f32, grid),
             );
             painter.line_segment(
                 [
                     egui::pos2(rect.center().x + d, rect.top()),
                     egui::pos2(rect.center().x + d, rect.bottom()),
                 ],
-                Stroke::new(1_f32, theme::border().gamma_multiply(0.45)),
+                Stroke::new(1_f32, grid),
             );
             continue;
         }
@@ -832,14 +877,14 @@ fn toolpath(
                 rect.center() + Vec2::new(-rect.width(), d - rect.width() * 0.45),
                 rect.center() + Vec2::new(rect.width(), d + rect.width() * 0.45),
             ],
-            Stroke::new(1_f32, theme::border().gamma_multiply(0.45)),
+            Stroke::new(1_f32, grid),
         );
         painter.line_segment(
             [
                 rect.center() + Vec2::new(-rect.width(), d + rect.width() * 0.45),
                 rect.center() + Vec2::new(rect.width(), d - rect.width() * 0.45),
             ],
-            Stroke::new(1_f32, theme::border().gamma_multiply(0.45)),
+            Stroke::new(1_f32, grid),
         );
     }
     let Some(path) = path else {
@@ -924,7 +969,7 @@ fn toolpath(
         let color = if hovered == Some(i) {
             theme::info()
         } else if i < index {
-            Color32::from_rgb(71, 176, 204)
+            theme::success()
         } else if rapid {
             theme::muted()
         } else {
@@ -995,7 +1040,7 @@ fn toolpath(
         response.on_hover_ui(|ui| {
             ui.strong(crate::i18n::format(
                 "Line {} · {}",
-                &[&segment.line.to_string(), segment.kind.label()],
+                &[&segment.line.to_string(), crate::i18n::tr(segment.kind.label())],
             ));
             for axis in &config.axes {
                 let i = match axis.name.as_str() {
@@ -1085,15 +1130,92 @@ impl Preview {
         if self.speed == 0. {
             self.speed = 5.;
         }
-        ui.horizontal_wrapped(|ui| {
-            ui.heading(&config.name);
-            tag(ui, crate::i18n::tr("OFFLINE PREVIEW"));
-            ui.label(config.machine.label());
+        self.commands(ui, config);
+        if let Some((ok, text)) = &self.file_message {
+            let color = if *ok { theme::success() } else { theme::warning() };
+            if procerion_ui::message(ui, color, text, Some(crate::i18n::tr("Close"))) {
+                self.file_message = None;
+            }
+        }
+        self.review(ui.ctx(), config);
+        let cached = self.parsed_program(config);
+        let parsed = cached.as_ref();
+        if let Err(error) = parsed {
+            self.playing = false;
+            self.move_end = None;
+            procerion_ui::message(ui, theme::warning(), error, None);
+            if let Some(line) = error
+                .strip_prefix("Line ")
+                .and_then(|s| s.split(':').next())
+                .and_then(|s| s.parse::<usize>().ok())
+            {
+                if ui.button(crate::i18n::format("Show line {}", &[&line.to_string()])).clicked() {
+                    self.jump_line = Some(line);
+                    self.inspect_program = true;
+                }
+            }
+        }
+        if let Ok(path) = parsed {
+            if self.playing {
+                let end = self.move_end.unwrap_or(path.seconds);
+                self.elapsed = (self.elapsed
+                    + ui.input(|i| i.stable_dt as f64).clamp(0., 0.1) * self.speed)
+                    .min(end);
+                if self.elapsed >= end {
+                    self.playing = false;
+                    self.move_end = None;
+                }
+                ui.ctx().request_repaint();
+            }
+        }
+        let path = parsed.as_ref().ok();
+        let width = ui.available_width();
+        if width > 850. && config.visu == Visu::Standard {
+            // The path and its playback to the left, where the machine stands and the program
+            // to the right, so the line is seen while it runs.
+            const GAP: f32 = 10.;
+            let left = (width - GAP) * 0.62;
+            let column = |width| Vec2::new(width, 0.);
+            ui.horizontal_top(|ui| {
+                ui.spacing_mut().item_spacing.x = GAP;
+                let down = egui::Layout::top_down(egui::Align::Min);
+                ui.allocate_ui_with_layout(column(left), down, |ui| {
+                    self.canvas(ui, path, config, 400.);
+                });
+                ui.allocate_ui_with_layout(column(width - GAP - left), down, |ui| {
+                    ui.spacing_mut().item_spacing.y = GAP;
+                    self.positions(ui, config, path);
+                    self.program(ui, config, parsed, &before, None);
+                });
+            });
+        } else {
+            let top = ui.allocate_space(Vec2::ZERO).1;
+            self.canvas(ui, path, config, 330.);
+            self.positions(ui, config, path);
+            self.program(ui, config, parsed, &before, Some(top));
+        }
+        procerion_ui::card(ui, "", |ui| {
+            if let Some(path) = path {
+                self.overview(ui, config, path);
+            }
+            self.panel_editor(ui, config);
+            self.work_offset(ui, config);
+            supported_commands(ui);
+            ui.collapsing(crate::i18n::tr("Machine setup"), |ui| {
+                name_field(ui, config);
+                ui.add_space(6.);
+                setup(ui, config, 1);
+            });
         });
-        ui.label(
-            crate::i18n::tr("Explore the program and toolpath. Machine outputs are not connected to this preview."),
-        );
-        ui.add_space(12.);
+        let changed = before != *config;
+        if changed {
+            self.playing = false;
+            self.elapsed = 0.;
+        }
+        changed
+    }
+    /// The commands over the preview: the program's files and the layout.
+    fn commands(&mut self, ui: &mut egui::Ui, config: &mut Configuration) {
         ui.horizontal_wrapped(|ui| {
             if ui
                 .button(crate::i18n::tr("Open G-code…"))
@@ -1108,16 +1230,16 @@ impl Preview {
                     match read_program(&path) {
                         Ok(candidate) => {
                             self.pending_program = Some(candidate);
+                            self.reviewed = None;
                             self.file_message = None;
                         }
                         Err(error) => {
-                            self.file_message = Some(error);
+                            self.file_message = Some((false, error));
                             self.pending_program = None;
                         }
                     }
                 }
             }
-            ui.weak(crate::i18n::tr("Programs are stored with this project."));
             if ui.button(crate::i18n::tr("Export simulation job…")).clicked() {
                 self.file_message = match simulation_job(config).and_then(|job| {
                     let bytes = serde_json::to_vec(&job).map_err(|error| error.to_string())?;
@@ -1129,272 +1251,140 @@ impl Preview {
                     std::fs::write(&path, bytes).map_err(|error| error.to_string())?;
                     Ok(Some(crate::i18n::format("Simulation job saved to {}", &[&path.display().to_string()])))
                 }) {
-                    Ok(message) => message,
-                    Err(error) => Some(error),
+                    Ok(message) => message.map(|text| (true, text)),
+                    Err(error) => Some((false, error)),
                 };
             }
-        });
-        ui.collapsing(crate::i18n::tr("Visu editor"), |ui| {
-            use crate::visu::{PositionSignal, SpindleSignal};
-            if let Some(screen) = &mut config.operator_panel {
-                ui.label(crate::i18n::tr("Panel title"));
-                ui.add(egui::TextEdit::singleline(&mut screen.title).char_limit(100));
-                for (index, binding) in screen.positions.iter_mut().enumerate() {
-                    ui.horizontal_wrapped(|ui| {
-                        ui.label(crate::i18n::format("DRO field {}", &[&(index + 1).to_string()]));
-                        egui::ComboBox::from_id_salt(("cnc-visu-position", index))
-                            .selected_text(binding.label())
-                            .show_ui(ui, |ui| {
-                                for signal in PositionSignal::ALL {
-                                    ui.selectable_value(binding, signal, signal.label());
-                                }
-                            });
-                    });
-                }
-                ui.horizontal_wrapped(|ui| {
-                    ui.label(crate::i18n::tr("Spindle field"));
-                    egui::ComboBox::from_id_salt("cnc-visu-spindle")
-                        .selected_text(screen.spindle.label())
-                        .show_ui(ui, |ui| {
-                            for signal in SpindleSignal::ALL {
-                                ui.selectable_value(&mut screen.spindle, signal, signal.label());
-                            }
-                        });
-                });
-                ui.collapsing(crate::i18n::tr("PLC Watch bindings"), |ui| {
-                    ui.label(crate::i18n::tr("Use full symbol paths from Watch. Positions must be in mm, spindle speed in rpm, commanded steps an integer, axis stage an integer (0–6), and fault and STEP readback BOOL."));
-                    if let Some(bindings) = &mut screen.watch {
-                        let [x, y, z] = &mut bindings.positions;
-                        let fields = [x, y, z, &mut bindings.spindle, &mut bindings.fault, &mut bindings.commanded_steps, &mut bindings.step_readback, &mut bindings.axis_stage, &mut bindings.program_line];
-                        egui::Grid::new("cnc-watch-bindings").show(ui, |ui| {
-                            for (label, field) in crate::visu::WatchBindings::LABELS.into_iter().zip(fields) {
-                                ui.label(label);
-                                ui.add(egui::TextEdit::singleline(field).char_limit(256).desired_width(260.));
-                                ui.end_row();
-                            }
-                        });
-                        if ui.button(crate::i18n::tr("Clear PLC Watch bindings")).clicked() {
-                            screen.watch = None;
-                        }
-                    } else if ui.button(crate::i18n::tr("Configure PLC Watch bindings")).clicked() {
-                        screen.watch = Some(Default::default());
-                    }
-                });
-                if ui.button(crate::i18n::tr("Save panel file…")).clicked() {
-                    let result = screen.validate().and_then(|()| {
-                        let Some(path) = rfd::FileDialog::new()
-                            .set_file_name("cnc-panel.visu.json")
-                            .add_filter(crate::i18n::tr("Visu screen"), &["json"])
-                            .save_file()
-                        else {
-                            return Ok(None);
-                        };
-                        let text =
-                            serde_json::to_vec_pretty(screen).map_err(|error| error.to_string())?;
-                        std::fs::write(&path, text).map_err(|error| error.to_string())?;
-                        Ok(Some(path))
-                    });
-                    self.file_message = match result {
-                        Ok(Some(path)) => Some(crate::i18n::format("Panel file saved to {}", &[&path.display().to_string()])),
-                        Ok(None) => None,
-                        Err(error) => Some(error),
-                    };
-                }
-            } else if ui.button(crate::i18n::tr("Create CNC panel")).clicked() {
-                config.operator_panel = Some(crate::visu::Definition::default());
+            ui.separator();
+            for style in [Visu::Standard, Visu::Compact] {
+                ui.selectable_value(&mut config.visu, style, style.name());
             }
+            tag(ui, crate::i18n::tr("OFFLINE PREVIEW"));
         });
-        ui.collapsing(crate::i18n::tr("Work offset"), |ui| {
-            ui.label(crate::i18n::tr("Set the distance from the lower travel limit to program zero on each axis."));
-            if ui
-                .button(crate::i18n::tr("Fit work offset"))
-                .on_hover_text(crate::i18n::tr("Fit the whole program within the configured axis travel"))
-                .clicked()
-            {
-                match fit_work_offset(config) {
-                    Ok(changed) => {
-                        self.file_message = None;
-                        if changed {
-                            self.playing = false;
-                            self.move_end = None;
-                            self.elapsed = 0.;
-                        }
-                    }
-                    Err(error) => self.file_message = Some(error),
-                }
-            }
-            egui::Grid::new("motion-work-offset")
-                .striped(true)
-                .show(ui, |ui| {
-                    ui.strong(crate::i18n::tr("Axis"));
-                    ui.strong(crate::i18n::tr("Offset (mm)"));
-                    ui.strong(crate::i18n::tr("Allowed program coordinates (mm)"));
-                    ui.end_row();
-                    for axis in &mut config.axes {
-                        ui.label(&axis.name);
-                        if ui
-                            .add(
-                                egui::DragValue::new(&mut axis.work_zero_mm)
-                                    .range(0..=axis.travel_mm),
-                            )
-                            .changed()
-                        {
-                            self.playing = false;
-                            self.move_end = None;
-                            self.elapsed = 0.;
-                        }
-                        let (minimum, maximum) = axis.program_limits_mm();
-                        ui.monospace(crate::i18n::format("{} to {}", &[&format!("{minimum:.0}"), &format!("{maximum:.0}")]));
-                        ui.end_row();
-                    }
-                });
-        });
-        ui.collapsing(crate::i18n::tr("Supported preview commands"), |ui| {
-            ui.label(crate::i18n::tr("G20/G21 units · G90 absolute positions · G91 relative moves · G0 rapid · G1 linear feed · G2/G3 arcs and helices with I/J/K or R · G4 P dwell in seconds · G94 feed per minute."));
-            ui.label(crate::i18n::tr("G17 XY (I/J) · G18 XZ (I/K) · G19 YZ (J/K) · G40/G49 compensation off · G54 uses the configured work offset · G80 cancels modal motion."));
-            ui.label(crate::i18n::tr("For R arcs, positive radius selects the shorter arc and negative selects the longer arc. Use center offsets for a full turn. P sets the turn count (1–32)."));
-            ui.label(crate::i18n::tr("M3/M4/M5 and S are accepted for path preview. M2/M30 end the program."));
-            ui.small(crate::i18n::tr("Preview coordinates are shown in millimetres. Limits include 512 KiB, configured axis travel and supported commands."));
-        });
-        if let Some(message) = &self.file_message {
-            ui.colored_label(theme::warning(), message);
-        }
+    }
+    /// A program file that was opened: looked at before it replaces the project's.
+    fn review(&mut self, ctx: &egui::Context, config: &mut Configuration) {
+        let Some(candidate) = &self.pending_program else { return };
         let mut import = false;
         let mut cancel = false;
-        if let Some(candidate) = &self.pending_program {
-            panel().show(ui, |ui| {
-                ui.heading(crate::i18n::format("Review {}", &[&candidate.name]));
-                ui.label(crate::i18n::format("{} lines · {} bytes",&[&candidate.program.lines().count().to_string(),&candidate.program.len().to_string()]));
-                let mut proposed=config.clone();proposed.program=candidate.program.clone();
-                match parse(&proposed) {
-                    Ok(path)=>{ui.label(crate::i18n::format("Preview available · {} motion blocks · {} s",&[&path.segments.len().to_string(),&format!("{:.1}",path.seconds)]));},
-                    Err(error)=>{ui.colored_label(theme::warning(),crate::i18n::format("Preview unavailable: {}",&[&error.to_string()]));ui.small(crate::i18n::tr("You can keep the code in this project and edit it. Playback stays disabled until the program is supported."));},
+        let title = crate::i18n::format("Review {}", &[&candidate.name]);
+        cancel |= procerion_ui::dialog(ctx, &title, 560., |ui| {
+            procerion_ui::note(
+                ui,
+                crate::i18n::format(
+                    "{} lines · {} bytes",
+                    &[&candidate.program.lines().count().to_string(), &candidate.program.len().to_string()],
+                ),
+            );
+            let mut proposed = config.clone();
+            proposed.program = candidate.program.clone();
+            match self.reviewed.get_or_insert_with(|| parse(&proposed).map(|path| (path.segments.len(), path.seconds))) {
+                Ok((blocks, seconds)) => {
+                    ui.label(crate::i18n::format(
+                        "Preview available · {} motion blocks · {} s",
+                        &[&blocks.to_string(), &format!("{seconds:.1}")],
+                    ));
                 }
-                egui::ScrollArea::vertical().id_salt("motion-import-review").max_height(100.).show(ui,|ui| {for line in candidate.program.lines().take(12) {ui.monospace(line);}});
-                ui.label(crate::i18n::tr("Replace the current program? Unsaved edits to that program will be replaced."));
-                ui.horizontal(|ui| {
-                    import=ui.button(crate::i18n::tr("Use this program")).clicked();
-                    cancel=ui.button(crate::i18n::tr("Keep current program")).clicked();
+                Err(error) => {
+                    ui.colored_label(
+                        theme::warning(),
+                        crate::i18n::format("Preview unavailable: {}", &[error]),
+                    );
+                    procerion_ui::note(ui, crate::i18n::tr("You can keep the code in this project and edit it. Playback stays disabled until the program is supported."));
+                }
+            }
+            egui::Frame::new().fill(theme::editor()).corner_radius(4).inner_margin(8).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                egui::ScrollArea::both().id_salt("motion-import-review").max_height(200.).show(ui, |ui| {
+                    for line in candidate.program.lines().take(12) {
+                        ui.monospace(line);
+                    }
                 });
             });
-        }
+            ui.label(crate::i18n::tr("Replace the current program? Unsaved edits to that program will be replaced."));
+            procerion_ui::dialog_buttons(ui, |ui| {
+                import = procerion_ui::primary(ui, true, crate::i18n::tr("Use this program")).clicked();
+                cancel = ui.button(crate::i18n::tr("Keep current program")).clicked();
+            });
+        });
         if import {
             if let Some(candidate) = self.pending_program.take() {
                 config.program = candidate.program;
                 self.elapsed = 0.;
                 self.playing = false;
                 self.editing = false;
-                self.file_message = Some(crate::i18n::format(
+                let text = crate::i18n::format(
                     "Opened {}. Save the project to keep this program.",
                     &[&candidate.name],
-                ));
+                );
+                self.file_message = Some((true, text));
             }
         } else if cancel {
             self.pending_program = None;
         }
-        ui.add_space(8.);
-        let cached = self.parsed_program(config);
-        let parsed = cached.as_ref();
-        let toolpath_anchor = ui.allocate_space(Vec2::ZERO).1;
-        if let Err(error) = parsed {
-            self.playing = false;
-            self.move_end = None;
-            panel().show(ui, |ui| {
-                ui.horizontal_wrapped(|ui| {
-                    ui.colored_label(theme::warning(), error);
-                    if let Some(line) = error
-                        .strip_prefix("Line ")
-                        .and_then(|s| s.split(':').next())
-                        .and_then(|s| s.parse::<usize>().ok())
-                    {
-                        if ui.button(crate::i18n::format("Show line {}", &[&line.to_string()])).clicked() {
-                            self.jump_line = Some(line);
-                            self.inspect_program = true;
+    }
+    /// The toolpath with its view and its playback.
+    fn canvas(&mut self, ui: &mut egui::Ui, path: Option<&Toolpath>, config: &Configuration, height: f32) {
+        procerion_ui::card(ui, crate::i18n::tr("Toolpath visualization"), |ui| {
+            ui.horizontal_wrapped(|ui| {
+                egui::ComboBox::from_id_salt("motion-camera")
+                    .selected_text(self.view.label())
+                    .show_ui(ui, |ui| {
+                        for view in [View::Isometric, View::Top, View::Front, View::Side] {
+                            if ui
+                                .selectable_value(&mut self.view, view, view.label())
+                                .changed()
+                            {
+                                self.fit_view();
+                            }
                         }
-                    }
-                });
-            });
-        }
-        if let Ok(path) = parsed {
-            if self.playing {
-                let end = self.move_end.unwrap_or(path.seconds);
-                self.elapsed = (self.elapsed
-                    + ui.input(|i| i.stable_dt as f64).clamp(0., 0.1) * self.speed)
-                    .min(end);
-                if self.elapsed >= end {
-                    self.playing = false;
-                    self.move_end = None;
+                    });
+                if ui.button(crate::i18n::tr("Fit view")).clicked() {
+                    self.fit_view();
                 }
-                ui.ctx().request_repaint();
-            }
+                ui.checkbox(&mut self.hide_rapid, crate::i18n::tr("Hide rapid moves"));
+                procerion_ui::note(ui, crate::i18n::tr("Solid feed lines · Dashed rapid lines"));
+            });
+            toolpath(ui, path, config, self, height);
+            let Some(path) = path else { return };
             let (_, index, _) = path.sample(self.elapsed);
-            panel().show(ui, |ui| {
-                ui.horizontal_wrapped(|ui| {
-                    tag(
-                        ui,
-                        if self.playing {
-                            crate::i18n::tr("PLAYING")
-                        } else if self.elapsed >= path.seconds {
-                            crate::i18n::tr("COMPLETE")
-                        } else if self.elapsed > 0. {
-                            crate::i18n::tr("PAUSED")
-                        } else {
-                            crate::i18n::tr("READY TO PREVIEW")
-                        },
-                    );
-                    ui.label(crate::i18n::format(
-                        "Line {} · {}",
-                        &[
-                            &path.segments[index].line.to_string(),
-                            path.segments[index].kind.label(),
-                        ],
-                    ));
-                    ui.separator();
-                    ui.label(format!("{:.1} / {:.1} s", self.elapsed, path.seconds));
-                    ui.weak(crate::i18n::tr("Local playback"));
-                });
+            ui.horizontal_wrapped(|ui| {
+                let (state, color) = if self.playing {
+                    (crate::i18n::tr("PLAYING"), theme::success())
+                } else if self.elapsed >= path.seconds {
+                    (crate::i18n::tr("COMPLETE"), theme::success())
+                } else if self.elapsed > 0. {
+                    (crate::i18n::tr("PAUSED"), theme::warning())
+                } else {
+                    (crate::i18n::tr("READY TO PREVIEW"), theme::muted())
+                };
+                procerion_ui::pill(ui, state, color);
+                ui.label(crate::i18n::format(
+                    "Line {} · {}",
+                    &[
+                        &path.segments[index].line.to_string(),
+                        crate::i18n::tr(path.segments[index].kind.label()),
+                    ],
+                ));
             });
-            ui.add_space(8.);
-        }
-        let path = parsed.as_ref().ok();
-        let wide = ui.available_width() > 850.;
-        let draw_toolpath = |ui: &mut egui::Ui, state: &mut Self| {
-            panel().show(ui, |ui| {
-                ui.strong(crate::i18n::tr("Toolpath visualization"));
-                toolpath(ui, path, config, state);
+            ui.horizontal(|ui| {
+                let time = format!("{:.1} / {:.1} s", self.elapsed, path.seconds);
+                ui.spacing_mut().slider_width = (ui.available_width() - 110.).max(60.);
+                let timeline = ui
+                    .add(egui::Slider::new(&mut self.elapsed, 0. ..=path.seconds).show_value(false))
+                    .on_hover_text(crate::i18n::tr("Preview time (s)"));
+                if timeline.changed() && self.move_end.take().is_some() {
+                    self.playing = false;
+                }
+                ui.monospace(time);
             });
-        };
-        if wide && config.visu == Visu::Standard {
-            ui.columns(2, |columns| {
-                draw_toolpath(&mut columns[0], self);
-                panel().show(&mut columns[1], |ui| {
-                    self.positions(ui, config, path);
-                });
-            });
-        } else {
-            draw_toolpath(ui, self);
-            ui.add_space(8.);
-            panel().show(ui, |ui| {
-                self.positions(ui, config, path);
-            });
-        }
-        if let Some(path) = path {
-            let (_, index, _) = path.sample(self.elapsed);
-            ui.add_space(10.);
             ui.horizontal_wrapped(|ui| {
                 let label = if self.playing {
                     crate::i18n::tr("Pause preview")
                 } else {
                     crate::i18n::tr("Play preview")
                 };
-                if ui
-                    .add(
-                        egui::Button::new(RichText::new(label).strong().color(theme::on_accent()))
-                            .fill(theme::accent())
-                            .min_size(Vec2::new(145., 36.)),
-                    )
-                    .clicked()
-                {
+                if procerion_ui::primary(ui, true, label).clicked() {
                     if self.elapsed >= path.seconds {
                         self.elapsed = 0.;
                     }
@@ -1435,142 +1425,249 @@ impl Preview {
                     self.move_end = None;
                     self.elapsed = 0.;
                 }
-                if ui.button(crate::i18n::tr("Fit view")).clicked() {
-                    self.fit_view();
+                // A wrapping row does not know how wide the slider and its value are.
+                if ui.available_size_before_wrap().x < 215. {
+                    ui.end_row();
                 }
-                egui::ComboBox::from_id_salt("motion-camera")
-                    .selected_text(self.view.label())
-                    .show_ui(ui, |ui| {
-                        for view in [View::Isometric, View::Top, View::Front, View::Side] {
-                            if ui
-                                .selectable_value(&mut self.view, view, view.label())
-                                .changed()
-                            {
-                                self.fit_view();
-                            }
-                        }
-                    });
-                ui.label(crate::i18n::tr("Playback"));
+                procerion_ui::column(ui, crate::i18n::tr("Playback"));
+                ui.spacing_mut().slider_width = 90.;
                 ui.add(egui::Slider::new(&mut self.speed, 0.25..=20.).suffix("×"));
             });
-            ui.horizontal_wrapped(|ui| {
-                ui.checkbox(&mut self.hide_rapid, crate::i18n::tr("Hide rapid moves"));
-                ui.small(crate::i18n::tr("Solid feed lines · Dashed rapid lines"));
-            });
-            let timeline = ui.add(
-                egui::Slider::new(&mut self.elapsed, 0. ..=path.seconds).text(crate::i18n::tr("Preview time (s)")),
-            );
-            if timeline.changed() && self.move_end.take().is_some() {
-                self.playing = false;
-            }
-            ui.collapsing(crate::i18n::tr("Program overview"), |ui| {
-                let (minimum, maximum) = path.bounds();
-                let mut distance = [0.; 2];
-                let mut duration = [0.; 3];
-                for segment in &path.segments {
-                    match segment.kind {
-                        SegmentKind::Rapid => {
-                            distance[0] += segment.length();
-                            duration[0] += segment.seconds;
-                        }
-                        SegmentKind::Feed => {
-                            distance[1] += segment.length();
-                            duration[1] += segment.seconds;
-                        }
-                        SegmentKind::Dwell => duration[2] += segment.seconds,
+        });
+    }
+    /// What the whole program and the chosen move span and take.
+    fn overview(&mut self, ui: &mut egui::Ui, config: &Configuration, path: &Toolpath) {
+        ui.collapsing(crate::i18n::tr("Program overview"), |ui| {
+            let (minimum, maximum) = path.bounds();
+            let mut distance = [0.; 2];
+            let mut duration = [0.; 3];
+            for segment in &path.segments {
+                match segment.kind {
+                    SegmentKind::Rapid => {
+                        distance[0] += segment.length();
+                        duration[0] += segment.seconds;
                     }
+                    SegmentKind::Feed => {
+                        distance[1] += segment.length();
+                        duration[1] += segment.seconds;
+                    }
+                    SegmentKind::Dwell => duration[2] += segment.seconds,
                 }
-                ui.weak(crate::i18n::tr("Axis positions and clearances in mm"));
-                egui::Grid::new("motion-program-travel")
-                    .striped(true)
-                    .show(ui, |ui| {
-                        ui.strong(crate::i18n::tr("Axis"));
-                        ui.strong(crate::i18n::tr("Program min"));
-                        ui.strong(crate::i18n::tr("Program max"));
-                        ui.strong(crate::i18n::tr("Span"));
-                        ui.strong(crate::i18n::tr("Lower clearance")).on_hover_text(
-                            crate::i18n::tr("Distance from the lower travel limit to the minimum program position"),
-                        );
-                        ui.strong(crate::i18n::tr("Upper clearance")).on_hover_text(
-                            crate::i18n::tr("Distance from the maximum program position to the upper travel limit"),
-                        );
-                        ui.end_row();
-                        for axis in &config.axes {
-                            let i = match axis.name.as_str() {
-                                "X" => 0,
-                                "Y" => 1,
-                                _ => 2,
-                            };
-                            ui.label(&axis.name);
-                            ui.monospace(format!("{:.3}", minimum[i]));
-                            ui.monospace(format!("{:.3}", maximum[i]));
-                            ui.monospace(format!("{:.3}", maximum[i] - minimum[i]));
-                            let (lower, upper) = axis.program_limits_mm();
-                            ui.monospace(format!("{:.3}", minimum[i] - lower));
-                            ui.monospace(format!("{:.3}", upper - maximum[i]));
-                            ui.end_row();
-                        }
-                    });
-                ui.label(crate::i18n::format(
-                    "Total path {} mm · {} s",
-                    &[
-                        &format!("{:.3}", distance.iter().sum::<f64>()),
-                        &format!("{:.2}", path.seconds),
-                    ],
-                ));
-                ui.label(crate::i18n::format(
-                    "Rapid {} mm · {} s  |  Feed {} mm · {} s",
-                    &[
-                        &format!("{:.3}", distance[0]),
-                        &format!("{:.2}", duration[0]),
-                        &format!("{:.3}", distance[1]),
-                        &format!("{:.2}", duration[1]),
-                    ],
-                ));
-                if duration[2] > 0. {
-                    ui.label(crate::i18n::format("Programmed dwell {} s", &[&format!("{:.2}", duration[2])]));
-                }
-                ui.small(crate::i18n::tr("Preview timing assumes constant speed."));
-            });
-            let selected = path.sample(self.elapsed).1;
-            let segment = &path.segments[selected];
-            egui::CollapsingHeader::new(crate::i18n::format("Move details · line {}",&[&segment.line.to_string()])).id_salt("motion-selected-move").show(ui, |ui| {
-                egui::Grid::new("motion-move-details").striped(true).show(ui,|ui| {
-                    ui.strong(crate::i18n::tr("Axis"));ui.strong(crate::i18n::tr("From (mm)"));ui.strong(crate::i18n::tr("To (mm)"));ui.strong(crate::i18n::tr("Change (mm)"));ui.end_row();
+            }
+            procerion_ui::note(ui, crate::i18n::tr("Axis positions and clearances in mm"));
+            egui::Grid::new("motion-program-travel")
+                .striped(true)
+                .show(ui, |ui| {
+                    procerion_ui::column(ui, crate::i18n::tr("Axis"));
+                    procerion_ui::column(ui, crate::i18n::tr("Program min"));
+                    procerion_ui::column(ui, crate::i18n::tr("Program max"));
+                    procerion_ui::column(ui, crate::i18n::tr("Span"));
+                    procerion_ui::column(ui, crate::i18n::tr("Lower clearance")).on_hover_text(
+                        crate::i18n::tr("Distance from the lower travel limit to the minimum program position"),
+                    );
+                    procerion_ui::column(ui, crate::i18n::tr("Upper clearance")).on_hover_text(
+                        crate::i18n::tr("Distance from the maximum program position to the upper travel limit"),
+                    );
+                    ui.end_row();
                     for axis in &config.axes {
-                        let i=match axis.name.as_str() {"X"=>0,"Y"=>1,_=>2};
-                        ui.label(&axis.name);ui.monospace(format!("{:.3}",segment.from[i]));ui.monospace(format!("{:.3}",segment.to[i]));ui.monospace(format!("{:+.3}",segment.to[i]-segment.from[i]));ui.end_row();
+                        let i = match axis.name.as_str() {
+                            "X" => 0,
+                            "Y" => 1,
+                            _ => 2,
+                        };
+                        ui.label(&axis.name);
+                        ui.monospace(format!("{:.3}", minimum[i]));
+                        ui.monospace(format!("{:.3}", maximum[i]));
+                        ui.monospace(format!("{:.3}", maximum[i] - minimum[i]));
+                        let (lower, upper) = axis.program_limits_mm();
+                        ui.monospace(format!("{:.3}", minimum[i] - lower));
+                        ui.monospace(format!("{:.3}", upper - maximum[i]));
+                        ui.end_row();
                     }
                 });
-                if segment.kind == SegmentKind::Dwell {
-                    ui.label(crate::i18n::format("Programmed dwell · {} s", &[&format!("{:.2}", segment.seconds)]));
-                } else {
-                    ui.label(crate::i18n::format(
-                        "{} · {} mm · {} s · preview rate {} mm/min",
-                        &[
-                            segment.kind.label(),
-                            &format!("{:.3}", segment.length()),
-                            &format!("{:.2}", segment.seconds),
-                            &format!("{:.0}", segment.feed),
-                        ],
-                    ));
+            ui.label(crate::i18n::format(
+                "Total path {} mm · {} s",
+                &[
+                    &format!("{:.3}", distance.iter().sum::<f64>()),
+                    &format!("{:.2}", path.seconds),
+                ],
+            ));
+            ui.label(crate::i18n::format(
+                "Rapid {} mm · {} s  |  Feed {} mm · {} s",
+                &[
+                    &format!("{:.3}", distance[0]),
+                    &format!("{:.2}", duration[0]),
+                    &format!("{:.3}", distance[1]),
+                    &format!("{:.2}", duration[1]),
+                ],
+            ));
+            if duration[2] > 0. {
+                ui.label(crate::i18n::format("Programmed dwell {} s", &[&format!("{:.2}", duration[2])]));
+            }
+            procerion_ui::note(ui, crate::i18n::tr("Preview timing assumes constant speed."));
+        });
+        let selected = path.sample(self.elapsed).1;
+        let segment = &path.segments[selected];
+        egui::CollapsingHeader::new(crate::i18n::format("Move details · line {}",&[&segment.line.to_string()])).id_salt("motion-selected-move").show(ui, |ui| {
+            egui::Grid::new("motion-move-details").striped(true).show(ui,|ui| {
+                procerion_ui::column(ui, crate::i18n::tr("Axis"));procerion_ui::column(ui, crate::i18n::tr("From (mm)"));procerion_ui::column(ui, crate::i18n::tr("To (mm)"));procerion_ui::column(ui, crate::i18n::tr("Change (mm)"));ui.end_row();
+                for axis in &config.axes {
+                    let i=match axis.name.as_str() {"X"=>0,"Y"=>1,_=>2};
+                    ui.label(&axis.name);ui.monospace(format!("{:.3}",segment.from[i]));ui.monospace(format!("{:.3}",segment.to[i]));ui.monospace(format!("{:+.3}",segment.to[i]-segment.from[i]));ui.end_row();
                 }
-                ui.small(crate::i18n::tr("Timing assumes constant speed. Acceleration and machine dynamics are not simulated."));
             });
-        }
-        ui.add_space(10.);
-        panel().show(ui, |ui| {
-            ui.horizontal_wrapped(|ui| {
-                ui.strong(crate::i18n::tr("Program · G20/G21 / G90/G91 / G0–G3"));
-                if ui.button(crate::i18n::tr("Back to toolpath")).clicked() {
-                    ui.scroll_to_rect(toolpath_anchor, Some(egui::Align::Min));
+            if segment.kind == SegmentKind::Dwell {
+                ui.label(crate::i18n::format("Programmed dwell · {} s", &[&format!("{:.2}", segment.seconds)]));
+            } else {
+                ui.label(crate::i18n::format(
+                    "{} · {} mm · {} s · preview rate {} mm/min",
+                    &[
+                        crate::i18n::tr(segment.kind.label()),
+                        &format!("{:.3}", segment.length()),
+                        &format!("{:.2}", segment.seconds),
+                        &format!("{:.0}", segment.feed),
+                    ],
+                ));
+            }
+            procerion_ui::note(ui, crate::i18n::tr("Timing assumes constant speed. Acceleration and machine dynamics are not simulated."));
+        });
+    }
+    fn panel_editor(&mut self, ui: &mut egui::Ui, config: &mut Configuration) {
+        ui.collapsing(crate::i18n::tr("Visu editor"), |ui| {
+            use crate::visu::{PositionSignal, SpindleSignal};
+            if let Some(screen) = &mut config.operator_panel {
+                egui::Grid::new("cnc-visu-fields").num_columns(2).spacing([16., 6.]).show(ui, |ui| {
+                    procerion_ui::column(ui, crate::i18n::tr("Panel title"));
+                    ui.add(procerion_ui::field(&mut screen.title).char_limit(100).desired_width(260.));
+                    ui.end_row();
+                for (index, binding) in screen.positions.iter_mut().enumerate() {
+                        procerion_ui::column(ui, &crate::i18n::format("DRO field {}", &[&(index + 1).to_string()]));
+                        egui::ComboBox::from_id_salt(("cnc-visu-position", index))
+                            .selected_text(crate::i18n::tr(binding.label()))
+                            .show_ui(ui, |ui| {
+                                for signal in PositionSignal::ALL {
+                                    ui.selectable_value(binding, signal, crate::i18n::tr(signal.label()));
+                                }
+                            });
+                        ui.end_row();
                 }
+                    procerion_ui::column(ui, crate::i18n::tr("Spindle field"));
+                    egui::ComboBox::from_id_salt("cnc-visu-spindle")
+                        .selected_text(crate::i18n::tr(screen.spindle.label()))
+                        .show_ui(ui, |ui| {
+                            for signal in SpindleSignal::ALL {
+                                ui.selectable_value(&mut screen.spindle, signal, crate::i18n::tr(signal.label()));
+                            }
+                        });
+                    ui.end_row();
+                });
+                ui.collapsing(crate::i18n::tr("PLC Watch bindings"), |ui| {
+                    procerion_ui::note(ui, crate::i18n::tr("Use full symbol paths from Watch. Positions must be in mm, spindle speed in rpm, commanded steps an integer, axis stage an integer (0–6), and fault and STEP readback BOOL."));
+                    if let Some(bindings) = &mut screen.watch {
+                        let [x, y, z] = &mut bindings.positions;
+                        let fields = [x, y, z, &mut bindings.spindle, &mut bindings.fault, &mut bindings.commanded_steps, &mut bindings.step_readback, &mut bindings.axis_stage, &mut bindings.program_line];
+                        egui::Grid::new("cnc-watch-bindings").show(ui, |ui| {
+                            for (label, field) in crate::visu::WatchBindings::LABELS.into_iter().zip(fields) {
+                                procerion_ui::column(ui, crate::i18n::tr(label));
+                                ui.add(procerion_ui::field(field).char_limit(256).desired_width(260.));
+                                ui.end_row();
+                            }
+                        });
+                        if ui.button(crate::i18n::tr("Clear PLC Watch bindings")).clicked() {
+                            screen.watch = None;
+                        }
+                    } else if ui.button(crate::i18n::tr("Configure PLC Watch bindings")).clicked() {
+                        screen.watch = Some(Default::default());
+                    }
+                });
+                if ui.button(crate::i18n::tr("Save panel file…")).clicked() {
+                    let result = screen.validate().and_then(|()| {
+                        let Some(path) = rfd::FileDialog::new()
+                            .set_file_name("cnc-panel.visu.json")
+                            .add_filter(crate::i18n::tr("Visu screen"), &["json"])
+                            .save_file()
+                        else {
+                            return Ok(None);
+                        };
+                        let text =
+                            serde_json::to_vec_pretty(screen).map_err(|error| error.to_string())?;
+                        std::fs::write(&path, text).map_err(|error| error.to_string())?;
+                        Ok(Some(path))
+                    });
+                    self.file_message = match result {
+                        Ok(Some(path)) => Some((true, crate::i18n::format("Panel file saved to {}", &[&path.display().to_string()]))),
+                        Ok(None) => None,
+                        Err(error) => Some((false, error)),
+                    };
+                }
+            } else if ui.button(crate::i18n::tr("Create CNC panel")).clicked() {
+                config.operator_panel = Some(crate::visu::Definition::default());
+            }
+        });
+    }
+    fn work_offset(&mut self, ui: &mut egui::Ui, config: &mut Configuration) {
+        ui.collapsing(crate::i18n::tr("Work offset"), |ui| {
+            procerion_ui::note(ui, crate::i18n::tr("Set the distance from the lower travel limit to program zero on each axis."));
+            if ui
+                .button(crate::i18n::tr("Fit work offset"))
+                .on_hover_text(crate::i18n::tr("Fit the whole program within the configured axis travel"))
+                .clicked()
+            {
+                match fit_work_offset(config) {
+                    Ok(changed) => {
+                        self.file_message = None;
+                        if changed {
+                            self.playing = false;
+                            self.move_end = None;
+                            self.elapsed = 0.;
+                        }
+                    }
+                    Err(error) => self.file_message = Some((false, error)),
+                }
+            }
+            egui::Grid::new("motion-work-offset")
+                .striped(true)
+                .show(ui, |ui| {
+                    procerion_ui::column(ui, crate::i18n::tr("Axis"));
+                    procerion_ui::column(ui, crate::i18n::tr("Offset (mm)"));
+                    procerion_ui::column(ui, crate::i18n::tr("Allowed program coordinates (mm)"));
+                    ui.end_row();
+                    for axis in &mut config.axes {
+                        ui.label(&axis.name);
+                        if ui
+                            .add(
+                                egui::DragValue::new(&mut axis.work_zero_mm)
+                                    .range(0..=axis.travel_mm),
+                            )
+                            .changed()
+                        {
+                            self.playing = false;
+                            self.move_end = None;
+                            self.elapsed = 0.;
+                        }
+                        let (minimum, maximum) = axis.program_limits_mm();
+                        ui.monospace(crate::i18n::format("{} to {}", &[&format!("{minimum:.0}"), &format!("{maximum:.0}")]));
+                        ui.end_row();
+                    }
+                });
+        });
+    }
+    /// The program: found in, read beside the path or edited. `before` is what the project had
+    /// this frame; `toolpath` is where the path stands when it is above the program.
+    fn program(
+        &mut self,
+        ui: &mut egui::Ui,
+        config: &mut Configuration,
+        parsed: &Result<Toolpath, String>,
+        before: &Configuration,
+        toolpath: Option<egui::Rect>,
+    ) {
+        procerion_ui::card(ui, crate::i18n::tr("Program"), |ui| {
+            ui.horizontal_wrapped(|ui| {
                 if ui.selectable_label(self.editing, crate::i18n::tr("Edit program")).clicked() {
                     self.editing = !self.editing;
                     self.playing = false;
                 }
-                ui.selectable_value(&mut config.visu, Visu::Standard, crate::i18n::tr("Standard"));
-                ui.selectable_value(&mut config.visu, Visu::Compact, crate::i18n::tr("Compact"));
                 if !self.editing {
                     ui.checkbox(&mut self.follow_playback, crate::i18n::tr("Follow playback"));
                 }
@@ -1580,13 +1677,17 @@ impl Preview {
                 {
                     self.inspect_program = false;
                 }
+                if let Some(toolpath) = toolpath {
+                    if ui.button(crate::i18n::tr("Back to toolpath")).clicked() {
+                        ui.scroll_to_rect(toolpath, Some(egui::Align::Min));
+                    }
+                }
             });
             ui.horizontal_wrapped(|ui| {
-                ui.label(crate::i18n::tr("Find"));
                 let changed = ui
                     .add(
-                        egui::TextEdit::singleline(&mut self.search)
-                            .hint_text(crate::i18n::tr("Command, coordinate or comment…"))
+                        procerion_ui::field(&mut self.search)
+                            .hint_text(procerion_ui::hint(crate::i18n::tr("Find a command, coordinate or comment…")))
                             .desired_width(230.)
                             .char_limit(128),
                     )
@@ -1648,8 +1749,8 @@ impl Preview {
             };
             ui.horizontal_wrapped(|ui| {
                 let field = ui.add(
-                    egui::TextEdit::singleline(&mut self.goto_line)
-                        .hint_text(crate::i18n::tr("Line number"))
+                    procerion_ui::field(&mut self.goto_line)
+                        .hint_text(procerion_ui::hint(crate::i18n::tr("Line number")))
                         .desired_width(92.)
                         .char_limit(8),
                 );
@@ -1671,10 +1772,13 @@ impl Preview {
                         self.inspect_program = true;
                     }
                 }
-                ui.small(crate::i18n::format(
-                    "{} lines · {} bytes",
-                    &[&line_count.to_string(), &config.program.len().to_string()],
-                ));
+                procerion_ui::note(
+                    ui,
+                    crate::i18n::format(
+                        "{} lines · {} bytes",
+                        &[&line_count.to_string(), &config.program.len().to_string()],
+                    ),
+                );
             });
             if self.editing {
                 let font = egui::TextStyle::Monospace.resolve(ui.style());
@@ -1687,6 +1791,7 @@ impl Preview {
                 let gutter_width = (line_count.to_string().len() as f32 + 2.) * font.size;
                 let response = egui::ScrollArea::vertical()
                     .id_salt("motion-code-editor-scroll")
+                    .min_scrolled_height(240.)
                     .max_height(240.)
                     .show(ui, |ui| {
                         ui.horizontal_top(|ui| {
@@ -1745,7 +1850,7 @@ impl Preview {
                     if config.program.len() > MAX_PROGRAM_BYTES {
                         config.program.clone_from(&before.program);
                         self.file_message =
-                            Some(crate::i18n::tr("Edit exceeds 512 KiB. The previous program was kept.").into());
+                            Some((false, crate::i18n::tr("Edit exceeds 512 KiB. The previous program was kept.").into()));
                     } else {
                         self.file_message = None;
                         self.playing = false;
@@ -1776,9 +1881,10 @@ impl Preview {
                     }
                 });
                 self.followed_line = follow;
-                let list_height = 185.;
+                let list_height = 240.;
                 let mut scroll = egui::ScrollArea::both()
                     .id_salt("motion-program")
+                    .min_scrolled_height(list_height)
                     .max_height(list_height);
                 if let Some(line) = target {
                     let row =
@@ -1834,86 +1940,75 @@ impl Preview {
                     }
                 });
             } else {
-                ui.small(crate::i18n::tr("Program collapsed. Choose Edit program to inspect or change it."));
+                procerion_ui::note(ui, crate::i18n::tr("Program collapsed. Choose Edit program to inspect or change it."));
             }
         });
-        ui.add_space(8.);
-        ui.collapsing(crate::i18n::tr("Machine setup"), |ui| {
-            ui.label(crate::i18n::tr("Project name"));
-            ui.text_edit_singleline(&mut config.name);
-            setup(ui, config, 1);
-        });
-        let changed = before != *config;
-        if changed {
-            self.playing = false;
-            self.elapsed = 0.;
-        }
-        changed
     }
     fn positions(&mut self, ui: &mut egui::Ui, config: &Configuration, path: Option<&Toolpath>) {
         let sample = path.map(|path| path.sample(self.elapsed));
-        ui.strong(crate::i18n::tr("Position display · preview coordinates"));
-        ui.horizontal_wrapped(|ui| {
-            ui.selectable_value(&mut self.show_machine_travel, false, crate::i18n::tr("Program"))
-                .on_hover_text(crate::i18n::tr("Coordinates relative to program zero"));
-            ui.selectable_value(&mut self.show_machine_travel, true, crate::i18n::tr("Machine travel"))
-                .on_hover_text(crate::i18n::tr("Distance from the configured lower travel limit"));
-        });
-        ui.add_space(12.);
-        let draw_axis = |ui: &mut egui::Ui, axis: &Axis| {
-            let i = match axis.name.as_str() {
-                "X" => 0,
-                "Y" => 1,
-                _ => 2,
-            };
-            tag(ui, &axis.name);
-            let value = sample.map_or_else(
-                || format!("{:>9}", "—"),
-                |(position, _, _)| {
-                    let offset = if self.show_machine_travel {
-                        f64::from(axis.work_zero_mm)
-                    } else {
-                        0.
-                    };
-                    format!("{:>9.3}", position[i] + offset)
-                },
-            );
-            let size = if config.visu == Visu::Compact {
-                24.
-            } else {
-                30.
-            };
-            ui.label(RichText::new(value).monospace().size(size));
-            ui.weak("mm");
-        };
-        if config.visu == Visu::Compact {
+        procerion_ui::card(ui, crate::i18n::tr("Position display · preview coordinates"), |ui| {
             ui.horizontal_wrapped(|ui| {
+                ui.selectable_value(&mut self.show_machine_travel, false, crate::i18n::tr("Program zero"))
+                    .on_hover_text(crate::i18n::tr("Coordinates relative to program zero"));
+                ui.selectable_value(&mut self.show_machine_travel, true, crate::i18n::tr("Machine travel"))
+                    .on_hover_text(crate::i18n::tr("Distance from the configured lower travel limit"));
+            });
+            let draw_axis = |ui: &mut egui::Ui, axis: &Axis| {
+                let i = axis_index(&axis.name);
+                let name = RichText::new(&axis.name).size(20.).strong().color(theme::axis(i));
+                ui.add_sized([22., 34.], egui::Label::new(name));
+                let value = sample.map_or_else(
+                    || format!("{:>9}", "—"),
+                    |(position, _, _)| {
+                        let offset = if self.show_machine_travel {
+                            f64::from(axis.work_zero_mm)
+                        } else {
+                            0.
+                        };
+                        format!("{:>9.3}", position[i] + offset)
+                    },
+                );
+                let size = if config.visu == Visu::Compact { 24. } else { 28. };
+                ui.label(RichText::new(value).monospace().size(size));
+                procerion_ui::note(ui, "mm");
+            };
+            if config.visu == Visu::Compact {
+                ui.horizontal_wrapped(|ui| {
+                    for axis in &config.axes {
+                        ui.horizontal(|ui| draw_axis(ui, axis));
+                    }
+                });
+            } else {
                 for axis in &config.axes {
                     ui.horizontal(|ui| draw_axis(ui, axis));
                 }
-            });
-        } else {
-            for axis in &config.axes {
-                ui.horizontal(|ui| draw_axis(ui, axis));
-                ui.add_space(8.);
             }
-        }
-        ui.separator();
-        if let (Some(path), Some((_, index, feed))) = (path, sample) {
-            ui.label(crate::i18n::format("Program feed   {} mm/min", &[&format!("{feed:.0}")]));
-            ui.label(crate::i18n::format("Block   {} / {}", &[&(index + 1).to_string(), &path.segments.len().to_string()]));
-            ui.add(
-                egui::ProgressBar::new((self.elapsed / path.seconds).clamp(0., 1.) as f32)
-                    .text(format!("{:.0}%", self.elapsed / path.seconds * 100.)),
-            );
-        } else {
-            ui.label(crate::i18n::tr("Program feed   —"));
-            ui.label(crate::i18n::tr("Block   —"));
-            ui.add(egui::ProgressBar::new(0.).text("—"));
-        }
-        ui.add_space(8.);
-        ui.small(crate::i18n::tr("Virtual panel · motion runtime not configured"));
+            if let (Some(path), Some((_, index, feed))) = (path, sample) {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(crate::i18n::format("Program feed   {} mm/min", &[&format!("{feed:.0}")]));
+                    ui.separator();
+                    ui.label(crate::i18n::format("Block   {} / {}", &[&(index + 1).to_string(), &path.segments.len().to_string()]));
+                });
+                ui.add(
+                    egui::ProgressBar::new((self.elapsed / path.seconds).clamp(0., 1.) as f32)
+                        .fill(theme::accent().gamma_multiply(0.55))
+                        .text(format!("{:.0}%", self.elapsed / path.seconds * 100.)),
+                );
+            } else {
+                ui.label(crate::i18n::tr("Program feed   —"));
+                ui.label(crate::i18n::tr("Block   —"));
+            }
+        });
     }
+}
+fn supported_commands(ui: &mut egui::Ui) {
+        ui.collapsing(crate::i18n::tr("Supported preview commands"), |ui| {
+            procerion_ui::note(ui, crate::i18n::tr("G20/G21 units · G90 absolute positions · G91 relative moves · G0 rapid · G1 linear feed · G2/G3 arcs and helices with I/J/K or R · G4 P dwell in seconds · G94 feed per minute."));
+            procerion_ui::note(ui, crate::i18n::tr("G17 XY (I/J) · G18 XZ (I/K) · G19 YZ (J/K) · G40/G49 compensation off · G54 uses the configured work offset · G80 cancels modal motion."));
+            procerion_ui::note(ui, crate::i18n::tr("For R arcs, positive radius selects the shorter arc and negative selects the longer arc. Use center offsets for a full turn. P sets the turn count (1–32)."));
+            procerion_ui::note(ui, crate::i18n::tr("M3/M4/M5 and S are accepted for path preview. M2/M30 end the program."));
+            procerion_ui::note(ui, crate::i18n::tr("Preview coordinates are shown in millimetres. Limits include 512 KiB, configured axis travel and supported commands."));
+        });
 }
 #[cfg(test)]
 #[allow(clippy::field_reassign_with_default)]

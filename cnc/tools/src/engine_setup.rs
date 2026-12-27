@@ -3,6 +3,7 @@
 //! signals. Studio keeps the setup in the project and puts the engine's part of `services.json`
 //! into the program package; the runtime starts the engine with it.
 use crate::i18n::{format, tr};
+use crate::theme;
 use eframe::egui;
 use plc_runtime_client::extension_setup::{self as exchange, ProgramVariables, SetupRequest, SetupResult};
 use plc_runtime_client::extensions::ServiceUse;
@@ -240,42 +241,46 @@ impl Window {
         let mut changed = false;
         let config = &mut self.config;
         egui::Grid::new("cnc-engine-settings").num_columns(2).spacing([16., 6.]).show(ui, |ui| {
-            ui.label(tr("Job port"));
-            changed |= ui.add(egui::TextEdit::singleline(&mut config.listen).desired_width(180.)).changed();
+            procerion_ui::column(ui, tr("Job port"));
+            changed |= ui.add(procerion_ui::field(&mut config.listen).desired_width(180.)).changed();
             ui.end_row();
-            ui.label(tr("Motion cycle"));
+            procerion_ui::column(ui, tr("Motion cycle"));
             changed |= ui.add(egui::DragValue::new(&mut config.cycle_ms).range(1..=50).suffix(" ms")).changed();
             ui.end_row();
-            ui.label(tr("Real-time priority"));
+            procerion_ui::column(ui, tr("Real-time priority"));
             changed |= ui
                 .add(egui::DragValue::new(&mut config.priority).range(0..=54))
                 .on_hover_text(tr("0 = normal. On Linux 1–54 runs the motion with SCHED_FIFO, below the runtime's scan (55)."))
                 .changed();
             ui.end_row();
-            ui.label(tr("Exchange with the program"));
+            procerion_ui::column(ui, tr("Exchange with the program"));
             changed |= ui.add(egui::DragValue::new(&mut config.interval_ms).range(10..=1000).suffix(" ms")).changed();
             ui.end_row();
-            ui.label(tr("Junction deviation"));
+            procerion_ui::column(ui, tr("Junction deviation"));
             changed |= ui
                 .add(egui::DragValue::new(&mut config.junction_deviation_mm).range(0.001..=10.).speed(0.001).suffix(" mm"))
                 .on_hover_text(tr("How far the path may leave a corner when it is passed at speed."))
                 .changed();
             ui.end_row();
-            ui.label(tr("Highest feed override"));
+            procerion_ui::column(ui, tr("Highest feed override"));
             changed |= ui.add(egui::DragValue::new(&mut config.max_override_percent).range(100..=200).suffix(" %")).changed();
             ui.end_row();
         });
-        ui.add_space(8.);
-        ui.strong(tr("Axes"));
+        changed
+    }
+
+    fn axes_ui(&mut self, ui: &mut egui::Ui) -> bool {
+        let mut changed = false;
+        let config = &mut self.config;
         egui::Grid::new("cnc-engine-axes").num_columns(5).spacing([16., 6.]).show(ui, |ui| {
             ui.label("");
-            ui.weak(tr("Highest speed"));
-            ui.weak(tr("Acceleration"));
-            ui.weak(tr("Jog speed"));
-            ui.weak(tr("Travel (soft limits)"));
+            procerion_ui::column(ui, tr("Highest speed"));
+            procerion_ui::column(ui, tr("Acceleration"));
+            procerion_ui::column(ui, tr("Jog speed"));
+            procerion_ui::column(ui, tr("Travel (soft limits)"));
             ui.end_row();
-            for (name, axis) in ["X", "Y", "Z"].iter().zip(config.axes.iter_mut()) {
-                ui.label(*name);
+            for (index, (name, axis)) in ["X", "Y", "Z"].iter().zip(config.axes.iter_mut()).enumerate() {
+                ui.label(egui::RichText::new(*name).size(17.).strong().color(theme::axis(index)));
                 changed |= ui
                     .add(egui::DragValue::new(&mut axis.max_speed_mm_min).range(1..=100_000).suffix(" mm/min"))
                     .changed();
@@ -308,21 +313,11 @@ impl Window {
 
     fn signals_ui(&mut self, ui: &mut egui::Ui) -> bool {
         let mut changed = false;
-        ui.horizontal_wrapped(|ui| {
-            if ui.button(tr("Standard names")).clicked() {
-                self.config.signals = new_setup().signals;
-                changed = true;
-            }
-            if ui.button(tr("Copy the declarations")).clicked() {
-                ui.ctx().copy_text(declarations());
-                self.message = Some(tr("The declarations are copied. Paste them into the program's VAR block.").into());
-            }
-        });
         let variables = self.variables.variables.clone();
         egui::Grid::new("cnc-engine-signals").num_columns(4).striped(true).spacing([16., 6.]).show(ui, |ui| {
-            ui.weak(tr("Signal"));
-            ui.weak(tr("Variable"));
-            ui.weak(tr("Type"));
+            procerion_ui::column(ui, tr("Signal"));
+            procerion_ui::column(ui, tr("Variable"));
+            procerion_ui::column(ui, tr("Type"));
             ui.weak("");
             ui.end_row();
             for (index, (label, _, _, shape, written)) in SIGNALS.iter().enumerate() {
@@ -346,20 +341,79 @@ impl Window {
                         }
                     });
                 ui.monospace(&point.kind);
-                ui.weak(if *written { tr("written by the engine") } else { tr("read by the engine") });
+                procerion_ui::note(ui, if *written { tr("written by the engine") } else { tr("read by the engine") });
                 ui.end_row();
             }
         });
         if variables.is_empty() {
-            ui.weak(tr("Build the program in Studio (or declare the variables) to choose them here."));
+            procerion_ui::note(ui, tr("Build the program in Studio (or declare the variables) to choose them here."));
         }
         changed
     }
 }
 
+impl Window {
+    /// One frame of the window.
+    pub fn frame(&mut self, ctx: &egui::Context) {
+        let device = self.device.clone();
+        let top = procerion_ui::tool::Top {
+            title: tr("CNC engine on the PLC"),
+            owner: &device,
+            about: tr("About the CNC engine"),
+            help: tr("The runtime starts the CNC engine beside itself. The program gives it Enable, Feed hold and the feed override, and reads its state, line and position back."),
+        };
+        let result = build(&serde_json::to_value(&self.config).unwrap_or_default(), &self.variables);
+        let status = if self.changed.is_some() {
+            (theme::warning(), tr("Handing the changes to Studio …"))
+        } else if result.problems.is_empty() {
+            (theme::success(), tr("Ready. The engine goes to the PLC with the next upload."))
+        } else {
+            (theme::warning(), tr("Not ready: the build stops until the messages at the top are solved."))
+        };
+        let summary = std::format!("·  {}", result.summary);
+        let status = (status.0, status.1, Some(summary.as_str()));
+        procerion_ui::tool::window(ctx, theme::mill, top, |_| (), status, |ui| {
+            for problem in &result.problems {
+                procerion_ui::message(ui, theme::warning(), problem, None);
+            }
+            if let Some(message) = &self.message {
+                if procerion_ui::message(ui, theme::accent(), message, Some(tr("Close"))) {
+                    self.message = None;
+                }
+            }
+            let mut changed = procerion_ui::card(ui, tr("Motion"), |ui| self.settings_ui(ui));
+            changed |= procerion_ui::card(ui, tr("Axes"), |ui| {
+                procerion_ui::wide_table::scroll(ui, "cnc-engine-axes-scroll", f32::INFINITY, |ui| self.axes_ui(ui))
+            });
+            let (mut names, mut copy) = (false, false);
+            changed |= procerion_ui::card_with(
+                ui,
+                tr("Signals of the program"),
+                |ui| {
+                    copy = ui.button(tr("Copy the declarations")).clicked();
+                    names = ui.button(tr("Standard names")).clicked();
+                },
+                |ui| {
+                    procerion_ui::wide_table::scroll(ui, "cnc-engine-signals-scroll", f32::INFINITY, |ui| self.signals_ui(ui))
+                },
+            );
+            if names {
+                self.config.signals = new_setup().signals;
+                changed = true;
+            }
+            if copy {
+                ui.ctx().copy_text(declarations());
+                self.message = Some(tr("The declarations are copied. Paste them into the program's VAR block.").into());
+            }
+            if changed {
+                self.changed = Some(Instant::now());
+            }
+        });
+    }
+}
+
 impl eframe::App for Window {
     fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
-        crate::theme::follow(ctx);
         if self.checked.elapsed() >= Duration::from_millis(500) {
             self.checked = Instant::now();
             if !self.folder.is_dir() {
@@ -368,28 +422,7 @@ impl eframe::App for Window {
             }
             self.read_variables();
         }
-        egui::CentralPanel::default().show(ctx, |ui| {
-            egui::ScrollArea::vertical().show(ui, |ui| {
-                ui.heading(tr("CNC engine on the PLC"));
-                ui.label(tr("The runtime starts the CNC engine beside itself. The program gives it Enable, Feed hold and the feed override, and reads its state, line and position back."));
-                ui.add_space(8.);
-                let mut changed = self.settings_ui(ui);
-                ui.add_space(12.);
-                ui.strong(tr("Signals of the program"));
-                changed |= self.signals_ui(ui);
-                if changed {
-                    self.changed = Some(Instant::now());
-                }
-                let result = build(&serde_json::to_value(&self.config).unwrap_or_default(), &self.variables);
-                ui.add_space(8.);
-                for problem in &result.problems {
-                    ui.colored_label(crate::theme::warning(), problem);
-                }
-                if let Some(message) = &self.message {
-                    ui.label(message);
-                }
-            });
-        });
+        self.frame(ctx);
         self.hand_over();
         ctx.request_repaint_after(Duration::from_millis(250));
     }
@@ -449,6 +482,35 @@ mod tests {
         // The declarations name every standard variable.
         let text = declarations();
         assert!(text.contains("CncOverride : INT := 100;") && text.contains("CncReason : STRING[80];"));
+    }
+
+    /// Draws the window to look at: `PROCERION_UI_PREVIEW` is the folder.
+    #[test]
+    #[ignore]
+    fn write_previews_of_the_window() {
+        use procerion_ui::preview;
+        let out = preview::folder().expect("PROCERION_UI_PREVIEW");
+        let _ = tr("Motion");
+        procerion_i18n::set_code(&std::env::var("PROCERION_LANGUAGE").unwrap_or_default());
+        let folder = std::env::temp_dir().join(std::format!("procerion-cnc-engine-look-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let request = SetupRequest { extension: EXTENSION.into(), setup: serde_json::to_value(new_setup()).unwrap(), device: "PLC_1".into(), ..SetupRequest::default() };
+        exchange::write(&folder.join(exchange::REQUEST_FILE), &request).unwrap();
+        for (look, palette) in [("dark", procerion_ui::Palette::DARK), ("light", procerion_ui::Palette::LIGHT)] {
+            for width in [980., 640.] {
+                let mut window = Window::open(folder.clone());
+                window.variables = variables(true);
+                if width < 700. {
+                    window.variables.variables.remove(0);
+                }
+                window.config.axes[0].travel_mm = Some([0., 600.]);
+                let ctx = egui::Context::default();
+                procerion_ui::fix(&ctx, palette);
+                let svg = preview::render(&ctx, egui::vec2(width, 860.), |ctx| window.frame(ctx));
+                std::fs::write(out.join(std::format!("engine-{look}-{width}.svg")), svg).unwrap();
+            }
+        }
+        std::fs::remove_dir_all(&folder).unwrap();
     }
 
     #[test]

@@ -41,7 +41,10 @@ fn main() -> eframe::Result<()> {
                     .with_min_inner_size([640.0, 480.0]),
                 ..Default::default()
             },
-            Box::new(move |_| Ok(Box::new(window))),
+            Box::new(move |creation| {
+                procerion_ui::start(&creation.egui_ctx);
+                Ok(Box::new(window))
+            }),
         );
     }
     let folder = args
@@ -65,7 +68,8 @@ fn main() -> eframe::Result<()> {
                 .with_min_inner_size([720.0, 520.0]),
             ..Default::default()
         },
-        Box::new(move |_| {
+        Box::new(move |creation| {
+            procerion_ui::start(&creation.egui_ctx);
             Ok(match app {
                 Ok(tool) => Box::new(tool) as Box<dyn eframe::App>,
                 Err(message) => Box::new(Failed(message)),
@@ -77,12 +81,19 @@ fn main() -> eframe::Result<()> {
 /// The tool could not start: says why.
 struct Failed(String);
 
+impl Failed {
+    fn frame(&self, ctx: &egui::Context) {
+        procerion_ui::follow(ctx);
+        let page = egui::Frame::new().fill(theme::editor()).inner_margin(16);
+        egui::CentralPanel::default().frame(page).show(ctx, |ui| {
+            procerion_ui::empty(ui, theme::mill, "Procerion CNC", &self.0, None);
+        });
+    }
+}
+
 impl eframe::App for Failed {
     fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
-        egui::CentralPanel::default().show(ctx, |ui| {
-            ui.heading("Procerion CNC");
-            ui.label(&self.0);
-        });
+        self.frame(ctx);
     }
 }
 
@@ -174,59 +185,105 @@ impl Tool {
     }
 
     fn setup_ui(&mut self, ui: &mut egui::Ui, step: usize) {
-        let titles = [tr("Machine"), tr("Axes"), tr("Operator & Visu")];
+        let titles = [tr("Machine"), tr("Axes"), tr("Operator & Visu"), tr("Review")];
         ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing.x = 4.;
             for (index, title) in titles.iter().enumerate() {
-                if ui.selectable_label(index == step, format!("{}  {title}", index + 1)).clicked() {
+                let text = egui::RichText::new(format!("{}  {title}", index + 1));
+                let text = if index < step { text.color(theme::success()) } else { text };
+                if ui.selectable_label(index == step, text).clicked() {
                     self.step = Some(index);
                 }
-                ui.label("›");
-            }
-            if ui.selectable_label(step == SETUP_STEPS, tr("Review")).clicked() {
-                self.step = Some(SETUP_STEPS);
+                if index < SETUP_STEPS {
+                    ui.label(egui::RichText::new("›").color(theme::muted()));
+                }
             }
         });
-        ui.separator();
+        ui.add_space(4.);
         machine::setup(ui, &mut self.config, step);
-        ui.add_space(12.);
         let valid = self.config.validate();
         if let Err(error) = &valid {
-            ui.colored_label(theme::warning(), error);
+            procerion_ui::message(ui, theme::warning(), error, None);
         }
-        ui.horizontal(|ui| {
+        procerion_ui::dialog_buttons(ui, |ui| {
+            let next = if step < SETUP_STEPS { tr("Next step ›") } else { tr("Open the preview") };
+            if procerion_ui::primary(ui, valid.is_ok(), next).clicked() {
+                self.step = (step < SETUP_STEPS).then_some(step + 1);
+            }
             if step > 0 && ui.button(tr("Back")).clicked() {
                 self.step = Some(step - 1);
-            }
-            let next = if step < SETUP_STEPS { tr("Next step ›") } else { tr("Open the preview") };
-            if ui.add_enabled(valid.is_ok(), egui::Button::new(next)).clicked() {
-                self.step = (step < SETUP_STEPS).then_some(step + 1);
             }
         });
     }
 
-    fn export_ui(&mut self, ui: &mut egui::Ui) {
-        let Some(screen) = self.config.operator_panel.clone() else { return };
-        let Some(bindings) = &screen.watch else { return };
-        ui.horizontal_wrapped(|ui| {
-            let map = match &self.build {
-                None => Err(tr("Build the project in Studio to export the OpenPLC panel.").to_owned()),
-                Some((_, build)) => serde_json::from_value::<Vec<plc_studio::watch_data::Variable>>(
-                    serde_json::Value::Array(build.variables.clone()),
-                )
-                .map_err(|e| e.to_string())
-                .and_then(|variables| visu::OpenPlcMap::resolve(&build.program, &variables, bindings)),
-            };
-            match map {
-                Ok(map) => {
-                    if ui.button(tr("Export OpenPLC panel…")).clicked() {
-                        export(&screen, map, &mut self.message);
-                    }
+    /// The operator panel with the build's symbols, or why it cannot be exported yet; nothing
+    /// when the screen has no Watch bindings.
+    fn panel_export(&self) -> Option<Result<(visu::Definition, visu::OpenPlcMap), String>> {
+        let screen = self.config.operator_panel.as_ref()?;
+        let bindings = screen.watch.as_ref()?;
+        let map = match &self.build {
+            None => Err(tr("Build the project in Studio to export the OpenPLC panel.").to_owned()),
+            Some((_, build)) => serde_json::from_value::<Vec<plc_studio::watch_data::Variable>>(
+                serde_json::Value::Array(build.variables.clone()),
+            )
+            .map_err(|e| e.to_string())
+            .and_then(|variables| visu::OpenPlcMap::resolve(&build.program, &variables, bindings)),
+        };
+        Some(map.map(|map| (screen.clone(), map)))
+    }
+
+    /// One frame of the window.
+    fn frame(&mut self, ctx: &egui::Context) {
+        let name = self.config.name.clone();
+        let top = procerion_ui::tool::Top {
+            title: &name,
+            owner: Some(self.config.machine.label()).filter(|kind| *kind != name).unwrap_or_default(),
+            about: tr("About the CNC tool"),
+            help: tr("Explore the program and toolpath. Machine outputs are not connected to this preview. The program and the setup are stored with the project in Studio."),
+        };
+        let (color, status) = if self.unreadable {
+            (theme::error(), tr("Nothing is written over the project's CNC data."))
+        } else if self.changed.is_some() {
+            (theme::warning(), tr("Handing the changes to Studio …"))
+        } else {
+            (theme::success(), tr("Studio has the changes. Save the project there to keep them."))
+        };
+        let project = (!self.project.is_empty()).then(|| format!("·  {}", self.project));
+        let export_panel = self.panel_export();
+        let (mut to_setup, mut to_export) = (false, false);
+        let step = self.step;
+        let menu = |ui: &mut egui::Ui| {
+            if step.is_none() {
+                to_setup = ui.button(tr("Machine setup …")).clicked();
+            }
+            if let Some(panel) = &export_panel {
+                let button = ui.add_enabled(panel.is_ok(), egui::Button::new(tr("Export OpenPLC panel…")));
+                to_export = button.clicked();
+                if let Err(reason) = panel {
+                    button.on_disabled_hover_text(reason);
                 }
-                Err(error) => {
-                    ui.weak(error);
+            }
+        };
+        procerion_ui::tool::window(ctx, theme::mill, top, menu, (color, status, project.as_deref()), |ui| {
+            if let Some((ok, text)) = &self.message {
+                let color = if *ok { theme::success() } else { theme::error() };
+                if procerion_ui::message(ui, color, text, Some(tr("Close"))) {
+                    self.message = None;
+                }
+            }
+            match self.step {
+                Some(step) => self.setup_ui(ui, step),
+                None => {
+                    self.preview.show(ui, &mut self.config);
                 }
             }
         });
+        if to_setup {
+            self.step = Some(0);
+        }
+        if let (true, Some(Ok((screen, map)))) = (to_export, export_panel) {
+            export(&screen, map, &mut self.message);
+        }
     }
 }
 
@@ -271,33 +328,9 @@ fn without_nulls(value: serde_json::Value) -> serde_json::Value {
 
 impl eframe::App for Tool {
     fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
-        theme::follow(ctx);
         self.look_at_the_folder(ctx);
         let before = self.config.clone();
-        egui::TopBottomPanel::top("cnc-tool-top").show(ctx, |ui| {
-            ui.horizontal_wrapped(|ui| {
-                ui.strong(&self.config.name);
-                ui.weak(self.config.machine.label());
-                if self.step.is_none() && ui.button(tr("Machine setup …")).clicked() {
-                    self.step = Some(0);
-                }
-                self.export_ui(ui);
-            });
-            if let Some((ok, text)) = &self.message {
-                let color = if *ok { theme::success() } else { theme::error() };
-                ui.colored_label(color, text);
-            }
-        });
-        egui::CentralPanel::default().show(ctx, |ui| match self.step {
-            Some(step) => {
-                egui::ScrollArea::vertical().id_salt("cnc-setup").show(ui, |ui| self.setup_ui(ui, step));
-            }
-            None => {
-                egui::ScrollArea::vertical().id_salt("cnc-preview").show(ui, |ui| {
-                    self.preview.show(ui, &mut self.config);
-                });
-            }
-        });
+        self.frame(ctx);
         if self.config != before {
             self.changed = Some(Instant::now());
         }
@@ -326,6 +359,43 @@ mod tests {
         let given = ToolData { format: project_tool::FORMAT, tool: "org.procerion.cnc/cnc".into(), project: "Shop".into(), data, ..Default::default() };
         project_tool::write(&dir.join(DATA_FILE), &given).unwrap();
         dir
+    }
+
+    /// Draws the window to look at: `PROCERION_UI_PREVIEW` is the folder.
+    #[test]
+    #[ignore]
+    fn write_previews_of_the_window() {
+        use procerion_ui::preview;
+        let out = preview::folder().expect("PROCERION_UI_PREVIEW");
+        let _ = tr("Axes");
+        procerion_i18n::set_code(&std::env::var("PROCERION_LANGUAGE").unwrap_or_default());
+        let stored = without_nulls(serde_json::to_value(machine::Configuration::default()).unwrap());
+        let dir = folder("look", stored);
+        for (look, palette) in [("dark", procerion_ui::Palette::DARK), ("light", procerion_ui::Palette::LIGHT)] {
+            let draw = |name: &str, size: [f32; 2], tool: &mut Tool| {
+                let ctx = egui::Context::default();
+                procerion_ui::fix(&ctx, palette);
+                let svg = preview::render(&ctx, size.into(), |ctx| tool.frame(ctx));
+                std::fs::write(out.join(format!("cnc-{look}-{name}.svg")), svg).unwrap();
+            };
+            for step in 0..=SETUP_STEPS {
+                let mut tool = Tool::open(dir.clone()).unwrap();
+                tool.step = Some(step);
+                draw(&format!("step{step}"), [1100., 620.], &mut tool);
+            }
+            let mut tool = Tool::open(dir.clone()).unwrap();
+            draw("preview", [1280., 860.], &mut tool);
+            draw("narrow", [720., 1100.], &mut tool);
+            tool.config.operator_panel = Some(visu::Definition { watch: Some(Default::default()), ..Default::default() });
+            tool.config.program = "G21 G90\nG0 X20 Y20\nG1 X9999 F600\n".into();
+            draw("error", [1280., 700.], &mut tool);
+            let ctx = egui::Context::default();
+            procerion_ui::fix(&ctx, palette);
+            let failed = Failed(tr("Start the CNC tool from a project in Procerion Logic Studio.").into());
+            let svg = preview::render(&ctx, egui::vec2(720., 520.), |ctx| failed.frame(ctx));
+            std::fs::write(out.join(format!("cnc-{look}-alone.svg")), svg).unwrap();
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

@@ -11,22 +11,22 @@ Ilganghastigheten for forhåndsvisning må være 1–50000 mm/min.	Preview rapid
 Programmet er større enn 512 KiB eller inneholder et nulltegn.	Preview program exceeds 512 KiB or contains a null character.	Das Vorschauprogramm ist größer als 512 KiB oder enthält ein Nullzeichen.	Le programme dépasse 512 Kio ou contient un caractère nul.
 Simuleringsjobben er større enn 256 KiB.	Simulation job exceeds 256 KiB.	Der Simulationsauftrag ist größer als 256 KiB.	La tâche de simulation dépasse 256 Kio.
 Hva skal du bygge?	What are you building?	Was bauen Sie?	Que construisez-vous ?
-Velg maskinoppsett. Start uten tilkobling, og sett i drift med en støttet motion-runtime.	Choose a machine layout. Start offline, then commission with a supported motion runtime.	Maschinenlayout wählen. Offline beginnen, dann mit einer unterstützten Motion-Runtime in Betrieb nehmen.	Choisissez une disposition. Commencez hors ligne, puis mettez en service avec un runtime de mouvement pris en charge.
+Velg maskinoppsett. Forhåndsvisningen er uten tilkobling; CNC-motoren på PLS-en kjører maskinen.	Choose a machine layout. The preview is offline; the CNC engine on the PLC runs the machine.	Maschinenlayout wählen. Die Vorschau ist offline; die CNC-Engine auf der SPS fährt die Maschine.	Choisissez une disposition. L’aperçu est hors ligne ; le moteur CNC sur l’automate conduit la machine.
 Prosjektnavn	Project name	Projektname	Nom du projet
 Gi aksene plass til å bevege seg	Give your axes room to move	Geben Sie den Achsen Raum	Donnez de l’espace à vos axes
 Ilganghastighet i forhåndsvisning	Preview rapid rate	Eilgang der Vorschau	Vitesse rapide de l’aperçu
 Fast G0-hastighet brukt til å anslå tiden	Constant G0 rate used to estimate preview time	Konstante G0-Geschwindigkeit zur Schätzung der Vorschauzeit	Vitesse G0 constante pour estimer la durée
-Angi arbeidsområdet i millimeter. Drivoppsett og fysisk referansekjøring settes opp med en motion-runtime.	Define the planning envelope in millimetres. Drive setup and physical homing are configured with a motion runtime.	Planungsbereich in Millimetern festlegen. Antriebe und physische Referenzfahrt werden mit einer Motion-Runtime eingerichtet.	Définissez l’enveloppe en millimètres. Les variateurs et la prise d’origine se configurent avec un runtime de mouvement.
+Angi arbeidsområdet i millimeter. Aksenes hastighet og akselerasjon settes opp for CNC-motoren på PLS-en.	Define the planning envelope in millimetres. The axes' speed and acceleration are set up for the CNC engine on the PLC.	Arbeitsbereich in Millimetern festlegen. Geschwindigkeit und Beschleunigung der Achsen werden für die CNC-Engine auf der SPS eingerichtet.	Définissez l’enveloppe en millimètres. La vitesse et l’accélération des axes se règlent pour le moteur CNC sur l’automate.
 Operatørbildet ditt	Your operator workspace	Ihr Bedienarbeitsplatz	Votre poste opérateur
 En virtuell operatørvisning følger med. Velg oppsettet som passer skjermen din.	A virtual operator preview is included. Pick the layout that suits your screen.	Eine virtuelle Bedienvorschau ist enthalten. Wählen Sie das passende Layout für Ihren Bildschirm.	Un aperçu opérateur virtuel est inclus. Choisissez la disposition adaptée à votre écran.
 Program, verktøybane og akseposisjoner	Program, toolpath and axis positions	Programm, Werkzeugbahn und Achspositionen	Programme, trajectoire et positions des axes
 Verktøybane først, program ved behov	Toolpath first, program on demand	Werkzeugbahn zuerst, Programm bei Bedarf	Trajectoire d’abord, programme à la demande
 FORHÅNDSVISNING UTEN TILKOBLING	OFFLINE PREVIEW	OFFLINE-VORSCHAU	APERÇU HORS LIGNE
-Spill av, pause og undersøk eksempelet. Fysisk panel, håndratt og maskinstyring blir tilgjengelig via motion-integrasjoner.	Play, pause and inspect the example. Physical panel, MPG and machine control become available through motion integrations.	Beispiel abspielen, pausieren und prüfen. Physisches Bedienfeld, Handrad und Maschinensteuerung kommen über Motion-Integrationen.	Lisez, mettez en pause et inspectez l’exemple. Le pupitre, la manivelle et la commande machine viennent avec les intégrations de mouvement.
+Spill av, pause og undersøk eksempelet. Operatørpanelet er et eget program og kan ha håndhjul.	Play, pause and inspect the example. The operator panel is a program of its own and can have a pendant.	Beispiel abspielen, anhalten und untersuchen. Das Bedienpanel ist ein eigenes Programm und kann ein Handrad haben.	Lisez, mettez en pause et inspectez l’exemple. Le panneau opérateur est un programme à part et peut avoir une manivelle.
 CNC-arbeidsområdet er klart	Your CNC workspace is prepared	Ihr CNC-Arbeitsbereich ist vorbereitet	Votre espace CNC est prêt
 Se over oppsettet, og åpne operatørvisningen.	Review the setup, then open the operator preview.	Einrichtung prüfen, dann die Bedienvorschau öffnen.	Vérifiez la configuration, puis ouvrez l’aperçu opérateur.
 Med følger: maskinoppsett, eksempelprogram med G0/G1, forhåndsvisning av verktøybanen og virtuell posisjonsvisning.	Included: machine setup, example G0/G1 program, toolpath preview and virtual position display.	Enthalten: Maschineneinrichtung, G0/G1-Beispielprogramm, Werkzeugbahnvorschau und virtuelle Positionsanzeige.	Inclus : configuration machine, programme G0/G1 d’exemple, aperçu de trajectoire et affichage virtuel des positions.
-Kjøring: forhåndsvisning uten tilkobling. Eksisterende PLS-kilder for forespørsel/status tas med separat; en motion-runtime trengs for å styre en maskin.	Execution: offline preview. Existing PLC request/status sources are included separately; a motion runtime is needed to control a machine.	Ausführung: Offline-Vorschau. Vorhandene SPS-Anforderungs-/Statusquellen sind separat enthalten; zur Maschinensteuerung braucht es eine Motion-Runtime.	Exécution : aperçu hors ligne. Les sources automate de requête/état existantes sont incluses à part ; un runtime de mouvement est nécessaire pour piloter une machine.
+Forhåndsvisningen styrer ikke maskinen. Det gjør CNC-motoren, som settes opp under PLS-en i Studio.	The preview does not control the machine. The CNC engine does; it is set up under the PLC in Studio.	Die Vorschau steuert die Maschine nicht. Das macht die CNC-Engine, die unter der SPS in Studio eingerichtet wird.	L’aperçu ne commande pas la machine. C’est le rôle du moteur CNC, configuré sous l’automate dans Studio.
 Akse	Axis	Achse	Axe
 Vandring (mm)	Travel (mm)	Verfahrweg (mm)	Course (mm)
 Nullpunkt (mm)	Work zero (mm)	Werkstücknullpunkt (mm)	Zéro pièce (mm)
@@ -47,10 +47,8 @@ Fra siden · YZ	Side · YZ	Seite · YZ	Côté · YZ
 Forhåndsvisning ikke tilgjengelig	Preview unavailable	Vorschau nicht verfügbar	Aperçu indisponible
 Klikk for å undersøke bevegelsen. Dra for å panorere.	Click to inspect this move. Drag to pan.	Klicken, um diese Bewegung zu prüfen. Ziehen verschiebt.	Cliquez pour inspecter ce mouvement. Glissez pour déplacer.
 Klikk bevegelse · Dra for å panorere · Hjul for zoom · Dobbeltklikk for å tilpasse	Click move · Drag to pan · Wheel to zoom · Double-click to fit	Bewegung klicken · Ziehen verschiebt · Rad zoomt · Doppelklick passt ein	Clic : mouvement · Glisser : déplacer · Molette : zoom · Double-clic : ajuster
-Utforsk programmet og verktøybanen. Maskinutganger er ikke koblet til denne visningen.	Explore the program and toolpath. Machine outputs are not connected to this preview.	Programm und Werkzeugbahn erkunden. Maschinenausgänge sind mit dieser Vorschau nicht verbunden.	Explorez le programme et la trajectoire. Les sorties machine ne sont pas reliées à cet aperçu.
 Åpne G-kode …	Open G-code…	G-Code öffnen …	Ouvrir un G-code…
 Se over et lokalt program før det erstatter eksempelet	Review a local program before replacing this example	Lokales Programm prüfen, bevor es dieses Beispiel ersetzt	Vérifier un programme local avant de remplacer cet exemple
-Programmer lagres i prosjektet.	Programs are stored with this project.	Programme werden mit diesem Projekt gespeichert.	Les programmes sont enregistrés avec ce projet.
 Eksporter simuleringsjobb …	Export simulation job…	Simulationsauftrag exportieren …	Exporter une tâche de simulation…
 Visu-editor	Visu editor	Visu-Editor	Éditeur Visu
 Paneltittel	Panel title	Panel-Titel	Titre du panneau
@@ -82,9 +80,8 @@ SPILLER	PLAYING	LÄUFT	LECTURE
 FERDIG	COMPLETE	FERTIG	TERMINÉ
 PAUSE	PAUSED	PAUSE	PAUSE
 KLAR	READY TO PREVIEW	BEREIT	PRÊT
-Lokal avspilling	Local playback	Lokale Wiedergabe	Lecture locale
 Visning av verktøybane	Toolpath visualization	Werkzeugbahnanzeige	Visualisation de trajectoire
-Pause	Pause preview	Vorschau pausieren	Mettre en pause
+Stopp forhåndsvisning	Pause preview	Vorschau pausieren	Mettre en pause
 Spill av	Play preview	Vorschau abspielen	Lire l’aperçu
 Forrige bevegelse	Previous move	Vorherige Bewegung	Mouvement précédent
 Stopp ved starten av forrige bevegelse	Pause at the start of the previous movement	Am Anfang der vorherigen Bewegung anhalten	S’arrêter au début du mouvement précédent
@@ -92,7 +89,7 @@ Neste bevegelse	Next move	Nächste Bewegung	Mouvement suivant
 Stopp ved starten av neste bevegelse	Pause at the start of the next movement	Am Anfang der nächsten Bewegung anhalten	S’arrêter au début du mouvement suivant
 Spill bevegelse	Play move	Bewegung abspielen	Lire le mouvement
 Spill valgt bevegelse fra start til slutt	Play the selected move from start to finish	Gewählte Bewegung von Anfang bis Ende abspielen	Lire le mouvement sélectionné du début à la fin
-Tilbakestill	Reset preview	Vorschau zurücksetzen	Réinitialiser l’aperçu
+Til start	Reset preview	Vorschau zurücksetzen	Réinitialiser l’aperçu
 Tilpass visning	Fit view	Ansicht einpassen	Ajuster la vue
 Avspilling	Playback	Wiedergabe	Lecture
 Skjul ilgang	Hide rapid moves	Eilgänge ausblenden	Masquer les rapides
@@ -112,15 +109,10 @@ Fra (mm)	From (mm)	Von (mm)	De (mm)
 Til (mm)	To (mm)	Nach (mm)	À (mm)
 Endring (mm)	Change (mm)	Änderung (mm)	Variation (mm)
 Tiden forutsetter jevn hastighet. Akselerasjon og maskindynamikk simuleres ikke.	Timing assumes constant speed. Acceleration and machine dynamics are not simulated.	Zeiten setzen konstante Geschwindigkeit voraus. Beschleunigung und Maschinendynamik werden nicht simuliert.	La durée suppose une vitesse constante. L’accélération et la dynamique machine ne sont pas simulées.
-Program · G20/G21 / G90/G91 / G0–G3	Program · G20/G21 / G90/G91 / G0–G3	Programm · G20/G21 / G90/G91 / G0–G3	Programme · G20/G21 / G90/G91 / G0–G3
 Tilbake til verktøybanen	Back to toolpath	Zurück zur Werkzeugbahn	Retour à la trajectoire
 Rediger program	Edit program	Programm bearbeiten	Modifier le programme
-Standard	Default	Standard	Par défaut
-Kompakt	Compact	Kompakt	Compact
 Følg avspillingen	Follow playback	Wiedergabe folgen	Suivre la lecture
 Skjul program	Hide program	Programm ausblenden	Masquer le programme
-Søk	Find	Suchen	Rechercher
-Kommando, koordinat eller kommentar …	Command, coordinate or comment…	Befehl, Koordinate oder Kommentar …	Commande, coordonnée ou commentaire…
 Ingen linjer passer	No matching lines	Keine passenden Zeilen	Aucune ligne correspondante
 Forrige	Previous	Zurück	Précédent
 Neste	Next	Weiter	Suivant
@@ -139,7 +131,6 @@ Maskinvandring	Machine travel	Maschinenverfahrweg	Course machine
 Avstand fra innstilt nedre grense	Distance from the configured lower travel limit	Abstand von der eingestellten unteren Verfahrgrenze	Distance depuis la limite basse configurée
 Programmating   —	Program feed   —	Programmvorschub   —	Avance programme   —
 Blokk   —	Block   —	Satz   —	Bloc   —
-Virtuelt panel · motion-runtime er ikke satt opp	Virtual panel · motion runtime not configured	Virtuelles Panel · Motion-Runtime nicht eingerichtet	Panneau virtuel · runtime de mouvement non configuré
 Kan ikke åpne programmet: {}	Cannot open program: {}	Programm kann nicht geöffnet werden: {}	Impossible d’ouvrir le programme : {}
 Kan ikke lese programmet: {}	Cannot read program: {}	Programm kann nicht gelesen werden: {}	Impossible de lire le programme : {}
 VERKTØYBANE / {}	TOOLPATH / {}	WERKZEUGBAHN / {}	TRAJECTOIRE / {}
@@ -213,3 +204,158 @@ Vandring (myke grenser)	Travel (soft limits)	Verfahrweg (Software-Endlagen)	Cour
 Farten når håndhjulet jogger; høyst den høyeste hastigheten.	The speed of a jog from the pendant; at most the highest speed.	Die Geschwindigkeit beim Tippen mit dem Handrad; höchstens die Höchstgeschwindigkeit.	La vitesse du jog depuis la manivelle ; au plus la vitesse maximale.
 Jogging stopper ved aksens vandring.	Jogging stops at the axis' travel.	Das Tippen hält am Verfahrweg der Achse an.	Le jog s'arrête à la course de l'axe.
 ingen	none	keine	aucune
+Lukk	Close	Schließen	Fermer
+Finn en kommando, koordinat eller kommentar …	Find a command, coordinate or comment…	Befehl, Koordinate oder Kommentar suchen …	Rechercher une commande, une coordonnée ou un commentaire…
+Programmets nullpunkt	Program zero	Programmnullpunkt	Zéro programme
+Posisjonering i ilgang	Rapid positioning	Positionieren im Eilgang	Positionnement rapide
+Lineær mating	Linear feed	Linearer Vorschub	Avance linéaire
+Programmert ventetid	Programmed dwell	Programmierte Verweilzeit	Temporisation programmée
+Om CNC-verktøyet	About the CNC tool	Über das CNC-Werkzeug	À propos de l’outil CNC
+Utforsk programmet og verktøybanen. Maskinutganger er ikke koblet til denne visningen. Programmet og oppsettet lagres i prosjektet i Studio.	Explore the program and toolpath. Machine outputs are not connected to this preview. The program and the setup are stored with the project in Studio.	Programm und Werkzeugbahn erkunden. Maschinenausgänge sind mit dieser Vorschau nicht verbunden. Programm und Einrichtung werden mit dem Projekt in Studio gespeichert.	Explorez le programme et la trajectoire. Les sorties machine ne sont pas reliées à cet aperçu. Le programme et la configuration sont enregistrés avec le projet dans Studio.
+Ingenting skrives over prosjektets CNC-data.	Nothing is written over the project's CNC data.	Die CNC-Daten des Projekts werden nicht überschrieben.	Les données CNC du projet ne sont pas écrasées.
+Gir endringene til Studio …	Handing the changes to Studio …	Änderungen werden an Studio übergeben …	Transmission des modifications à Studio …
+Studio har endringene. Lagre prosjektet der for å beholde dem.	Studio has the changes. Save the project there to keep them.	Studio hat die Änderungen. Speichern Sie dort das Projekt, um sie zu behalten.	Studio a les modifications. Enregistrez-y le projet pour les conserver.
+Om CNC-motoren	About the CNC engine	Über die CNC-Engine	À propos du moteur CNC
+Klar. Motoren følger med til PLS-en ved neste opplasting.	Ready. The engine goes to the PLC with the next upload.	Bereit. Die Engine geht beim nächsten Laden auf die SPS.	Prêt. Le moteur part vers l’automate au prochain chargement.
+Ikke klar: bygget stopper til meldingene øverst er løst.	Not ready: the build stops until the messages at the top are solved.	Nicht bereit: Das Erstellen stoppt, bis die Meldungen oben gelöst sind.	Pas prêt : la compilation s’arrête tant que les messages du haut ne sont pas résolus.
+Bevegelse	Motion	Bewegung	Mouvement
+Skjermdefinisjonen er større enn 16 KiB.	Screen definition exceeds 16 KiB.	Die Bilddefinition ist größer als 16 KiB.	La définition d’écran dépasse 16 Kio.
+Runtimen svarte med en annen CNC-revisjon.	Runtime returned a different CNC revision.	Die Runtime hat eine andere CNC-Revision geliefert.	Le runtime a renvoyé une autre révision CNC.
+Filen har ingen OpenPLC-profiler med HTTPS.	This file has no OpenPLC HTTPS profiles.	Diese Datei enthält keine OpenPLC-Profile mit HTTPS.	Ce fichier ne contient aucun profil OpenPLC HTTPS.
+CA-sertifikatet er større enn 64 KiB.	CA certificate exceeds 64 KiB.	Das CA-Zertifikat ist größer als 64 KiB.	Le certificat CA dépasse 64 Kio.
+CNC-simulatoren er ikke tilgjengelig.	CNC simulator process is unavailable.	Der CNC-Simulator ist nicht verfügbar.	Le simulateur CNC n’est pas disponible.
+Forbindelsen til CNC-simulatoren er brutt.	CNC simulator process disconnected.	Die Verbindung zum CNC-Simulator ist getrennt.	La connexion au simulateur CNC est interrompue.
+Lesingen fra OpenPLC er avsluttet.	OpenPLC polling ended.	Das Lesen aus OpenPLC ist beendet.	La lecture depuis OpenPLC est terminée.
+Kan ikke åpne CA-sertifikatet: {}	Could not open CA certificate: {}	CA-Zertifikat kann nicht geöffnet werden: {}	Impossible d’ouvrir le certificat CA : {}
+Ingen profil fra Logic Studio er valgt.	No Logic Studio profile is configured.	Kein Logic-Studio-Profil ist eingerichtet.	Aucun profil Logic Studio n’est configuré.
+Windows fant ikke den lagrede påloggingen for denne OpenPLC-profilen.	Windows could not find the saved login for this OpenPLC profile.	Windows hat die gespeicherte Anmeldung für dieses OpenPLC-Profil nicht gefunden.	Windows n’a pas trouvé la connexion enregistrée pour ce profil OpenPLC.
+Håndhjulet er tilkoblet. Trykk MPG-modus for å jogge med hjulet.	Pendant connected. Press MPG mode to jog with the wheel.	Handrad verbunden. MPG-Modus drücken, um mit dem Rad zu tippen.	Manivelle connectée. Appuyez sur le mode MPG pour le jog à la molette.
+Trykk MPG-modus for å jogge med hjulet.	Press MPG mode to jog with the wheel.	MPG-Modus drücken, um mit dem Rad zu tippen.	Appuyez sur le mode MPG pour le jog à la molette.
+Hjulet gjør ingenting i {}.	The wheel does nothing in {}.	Das Rad hat in {} keine Funktion.	La molette ne fait rien en {}.
+Ingen jobb er klargjort.	No job is staged.	Kein Auftrag ist bereitgestellt.	Aucune tâche n’est préparée.
+Jog-steg {} mm.	Jog step {} mm.	Tippschritt {} mm.	Pas de jog {} mm.
+MPG-modus: hjulet jogger.	MPG mode: the wheel jogs.	MPG-Modus: Das Rad tippt.	Mode MPG : la molette fait le jog.
+MPG-modus er av.	MPG mode off.	MPG-Modus aus.	Mode MPG désactivé.
+{}: støttes ikke ennå.	{}: not supported yet.	{}: noch nicht unterstützt.	{} : pas encore pris en charge.
+Håndhjul · {} · steg {} mm	Pendant · {} · step {} mm	Handrad · {} · Schritt {} mm	Manivelle · {} · pas {} mm
+MPG på	MPG on	MPG ein	MPG activé
+MPG av	MPG off	MPG aus	MPG désactivé
+Håndhjulet er ikke tilkoblet	Pendant not connected	Handrad nicht verbunden	Manivelle non connectée
+Kontrollerer jobben i CNC-runtimen …	Checking the job in the CNC runtime…	Auftrag wird in der CNC-Runtime geprüft …	Vérification de la tâche dans le runtime CNC…
+Jogger	Jogging	Tippen	Jog en cours
+Ingen jobb · jogg med håndhjulet	No job · jog with the pendant	Kein Auftrag · mit dem Handrad tippen	Aucune tâche · jog à la manivelle
+Hastighet {} mm/min · mateoverstyring {} % (panel {} %)	Speed {} mm/min · Feed override {} % (panel {} %)	Geschwindigkeit {} mm/min · Vorschub-Override {} % (Panel {} %)	Vitesse {} mm/min · correction d’avance {} % (panneau {} %)
+Hastighet {} mm/min · mateoverstyring {} %	Speed {} mm/min · Feed override {} %	Geschwindigkeit {} mm/min · Vorschub-Override {} %	Vitesse {} mm/min · correction d’avance {} %
+Klar til start	Ready to start	Startbereit	Prêt à démarrer
+Venter i programmet	Dwell	Verweilzeit	Temporisation
+Stopper	Stopping	Hält an	Arrêt en cours
+Satt på pause	Paused	Pausiert	En pause
+Ferdig	Complete	Fertig	Terminé
+Venter på ferske data fra runtimen	Waiting for fresh runtime data	Warten auf aktuelle Runtime-Daten	En attente de données récentes du runtime
+Programtid · {} / {} s	Program time · {} / {} s	Programmzeit · {} / {} s	Temps programme · {} / {} s
+Kjør simulering	Run simulation	Simulation starten	Lancer la simulation
+Fortsett	Resume	Fortsetzen	Reprendre
+Pause	Pause	Pause	Pause
+Tilbakestill simulering	Reset simulation	Simulation zurücksetzen	Réinitialiser la simulation
+Programrevisjon	Program revision	Programmrevision	Révision du programme
+Verktøybane	Toolpath	Werkzeugbahn	Trajectoire
+Aktiv linje {}	Active line {}	Aktive Zeile {}	Ligne active {}
+— Planlagt	— Planned	— Geplant	— Prévu
+━ Kjørt	━ Travelled	━ Gefahren	━ Parcouru
+Auto ({})	Auto ({})	Auto ({})	Auto ({})
+Auto	Auto	Auto	Auto
+Zoom ut	Zoom out	Verkleinern	Zoom arrière
+Zoom inn	Zoom in	Vergrößern	Zoom avant
+Fortsett kurven	Resume trace	Aufzeichnung fortsetzen	Reprendre la courbe
+Hold kurven	Hold trace	Aufzeichnung anhalten	Figer la courbe
+Lest av Watch. Kurven kan mangle flanker mellom avlesningene.	Sampled by Watch. The trace can miss edges between reads.	Von Watch abgetastet. Flanken zwischen den Lesungen können fehlen.	Échantillonné par Watch. Des fronts entre deux lectures peuvent manquer.
+Tilkobling til OpenPLC	Connection to OpenPLC	Verbindung zu OpenPLC	Connexion à OpenPLC
+Velg profil …	Choose profile…	Profil wählen …	Choisir un profil…
+Hent profiler fra Logic Studio …	Load Logic Studio profiles…	Logic-Studio-Profile laden …	Charger les profils Logic Studio…
+OpenPLC-adapter	OpenPLC adapter	OpenPLC-Adapter	Adaptateur OpenPLC
+Finn adapteren …	Locate adapter…	Adapter suchen …	Localiser l’adaptateur…
+HTTPS-adresse	HTTPS address	HTTPS-Adresse	Adresse HTTPS
+Brukernavn	Username	Benutzername	Nom d’utilisateur
+Passord	Password	Passwort	Mot de passe
+CA-sertifikat	CA certificate	CA-Zertifikat	Certificat CA
+Velg PEM …	Choose PEM…	PEM wählen …	Choisir un PEM…
+Lagt inn i profilen	Embedded in the profile	Im Profil enthalten	Intégré au profil
+Koble til med lagret pålogging	Connect with saved login	Mit gespeicherter Anmeldung verbinden	Se connecter avec la connexion enregistrée
+Koble til, bare lesing	Connect read-only	Nur lesend verbinden	Se connecter en lecture seule
+Verdier fra PLS-en	Live PLC Watch	Live-Werte der SPS	Valeurs de l’automate
+Venter på ferske data fra PLS-en	Waiting for fresh PLC data	Warten auf aktuelle SPS-Daten	En attente de données récentes de l’automate
+Ikke tilkoblet	Disconnected	Nicht verbunden	Déconnecté
+Koble fra	Disconnect	Trennen	Déconnecter
+Feil er aktiv	Fault active	Störung aktiv	Défaut actif
+Ingen feil	No fault	Keine Störung	Aucun défaut
+Feilstatus er ukjent	Fault status unavailable	Störungsstatus nicht verfügbar	État de défaut indisponible
+Aksetrinn · {}	Axis stage · {}	Achsschritt · {}	Étape d’axe · {}
+STEP-tilbakelesing · siste 30 sekunder	STEP readback · last 30 seconds	STEP-Rücklesung · letzte 30 Sekunden	Relecture STEP · 30 dernières secondes
+Lokal CNC-simulering	Local CNC simulation runtime	Lokale CNC-Simulation	Simulation CNC locale
+CNC-runtime · {}	CNC runtime · {}	CNC-Runtime · {}	Runtime CNC · {}
+OpenPLC · bare lesing	OpenPLC · Read-only Watch	OpenPLC · nur lesend	OpenPLC · lecture seule
+Virtuelle CNC-signaler	Virtual CNC signals	Virtuelle CNC-Signale	Signaux CNC virtuels
+CNC-operatørpanel	CNC operator panel	CNC-Bedienpanel	Panneau opérateur CNC
+Åpne simuleringsjobb …	Open simulation job…	Simulationsauftrag öffnen …	Ouvrir une tâche de simulation…
+Lukk simuleringen	Close simulation	Simulation schließen	Fermer la simulation
+Åpne skjermbilde …	Open screen…	Bild öffnen …	Ouvrir un écran…
+Simuleringstilkobling	Simulation connection	Simulationsverbindung	Connexion de simulation
+TCP-adressen til CNC-runtimen	TCP address of the CNC runtime	TCP-Adresse der CNC-Runtime	Adresse TCP du runtime CNC
+Tom: en simulering på denne maskinen.	Empty: a simulation on this computer.	Leer: eine Simulation auf diesem Rechner.	Vide : une simulation sur cet ordinateur.
+Avslutt fullskjerm	Exit fullscreen	Vollbild beenden	Quitter le plein écran
+Fullskjerm	Fullscreen	Vollbild	Plein écran
+Skjermbildet har ikke noe PLS-bygg	The screen has no PLC build	Das Bild hat keinen SPS-Build	L’écran n’a pas de compilation automate
+Eksporter et OpenPLC-panel fra Logic Studio for å bruke disse Watch-bindingene.	Export an OpenPLC panel from Logic Studio to use these PLC Watch bindings.	Exportieren Sie ein OpenPLC-Panel aus Logic Studio, um diese Watch-Bindungen zu nutzen.	Exportez un panneau OpenPLC depuis Logic Studio pour utiliser ces liaisons Watch.
+Gamle data	Stale data	Veraltete Daten	Données périmées
+Demo med levende verdier	Live demo	Live-Demo	Démo en direct
+Spindelfeil · virtuelt drev	Spindle fault · Virtual drive	Spindelstörung · virtueller Antrieb	Défaut de broche · variateur virtuel
+Spindelen er klar	Spindle ready	Spindel bereit	Broche prête
+Spindelstatus er ukjent	Spindle status unavailable	Spindelstatus nicht verfügbar	État de broche indisponible
+Prøv panelet	Try the panel	Panel ausprobieren	Essayer le panneau
+Verdiene er oppdiktet. Se hva panelet viser når forbindelsen eller drevet svikter.	The values are made up. See what the panel shows when the connection or the drive fails.	Die Werte sind erfunden. Sehen Sie, was das Panel zeigt, wenn Verbindung oder Antrieb ausfallen.	Les valeurs sont fictives. Voyez ce que montre le panneau quand la connexion ou le variateur est en défaut.
+Koble fra demo	Disconnect demo	Demo trennen	Déconnecter la démo
+Koble til demo	Connect demo	Demo verbinden	Connecter la démo
+Fortsett oppdateringen	Resume updates	Aktualisierung fortsetzen	Reprendre les mises à jour
+Stopp oppdateringen	Pause updates	Aktualisierung anhalten	Suspendre les mises à jour
+Fjern demofeilen	Clear demo fault	Demo-Störung löschen	Effacer le défaut de démo
+Simuler feil	Simulate fault	Störung simulieren	Simuler un défaut
+Akseposisjon X	Axis X position	Achsposition X	Position de l’axe X
+Akseposisjon Y	Axis Y position	Achsposition Y	Position de l’axe Y
+Akseposisjon Z	Axis Z position	Achsposition Z	Position de l’axe Z
+Faktisk turtall	Actual speed	Istdrehzahl	Vitesse réelle
+Turtallsreferanse	Speed reference	Drehzahlsollwert	Consigne de vitesse
+Spindel	Spindle	Spindel	Broche
+Feil	Fault	Störung	Défaut
+Kommanderte steg	Commanded steps	Befohlene Schritte	Pas commandés
+STEP-tilbakelesing	STEP readback	STEP-Rücklesung	Relecture STEP
+Aksetrinn	Axis stage	Achsschritt	Étape d’axe
+G-kodelinje	G-code line	G-Code-Zeile	Ligne de G-code
+PÅ	ON	EIN	ON
+AV	OFF	AUS	OFF
+Klar	Ready	Bereit	Prêt
+Referansekjører	Homing	Referenzfahrt	Prise d’origine
+Posisjonerer	Positioning	Positioniert	Positionnement
+Kontrollert stopp	Controlled stop	Geführter Halt	Arrêt contrôlé
+En jogg trenger en akse 0–2 og en avstand i mm.	A jog needs an axis 0–2 and a distance in mm.	Zum Tippen sind eine Achse 0–2 und ein Weg in mm nötig.	Un jog demande un axe 0–2 et une distance en mm.
+Maskinen står utenfor jobbens vandring.	The machine stands outside the job's travel.	Die Maschine steht außerhalb des Verfahrwegs des Auftrags.	La machine est hors de la course de la tâche.
+Tilbakestill eller fullfør jobben som kjører, før en ny klargjøres.	Reset or complete the running job before staging another.	Laufenden Auftrag zurücksetzen oder beenden, bevor ein neuer bereitgestellt wird.	Réinitialisez ou terminez la tâche en cours avant d’en préparer une autre.
+CNC-jobben kjører allerede.	The CNC job is already running.	Der CNC-Auftrag läuft bereits.	La tâche CNC est déjà en cours.
+La aksen som jogges, stoppe før start.	Let the jogged axis stop before a start.	Vor dem Start die getippte Achse anhalten lassen.	Laissez l’axe en jog s’arrêter avant de démarrer.
+CNC-jobben kjører ikke.	The CNC job is not running.	Der CNC-Auftrag läuft nicht.	La tâche CNC n’est pas en cours.
+CNC-jobben er ikke satt på pause.	The CNC job is not paused.	Der CNC-Auftrag ist nicht pausiert.	La tâche CNC n’est pas en pause.
+Sett CNC-jobben på pause og la den stoppe før tilbakestilling.	Pause the CNC job and let it stop before a reset.	CNC-Auftrag pausieren und anhalten lassen, bevor er zurückgesetzt wird.	Mettez la tâche CNC en pause et laissez-la s’arrêter avant de la réinitialiser.
+Stoppet av Feed hold fra PLS-en.	Feed hold from the PLC.	Vorschub-Halt von der SPS.	Arrêt d’avance depuis l’automate.
+Ingen kontakt med PLS-en.	No contact with the PLC.	Keine Verbindung zur SPS.	Aucun contact avec l’automate.
+Satt på pause av operatøren.	Paused by the operator.	Vom Bediener pausiert.	Mis en pause par l’opérateur.
+Linje {} · {}	Line {} · {}	Zeile {} · {}	Ligne {} · {}
+Linje {}   ·   {} segmenter   ·   mm	Line {}   ·   {} segments   ·   mm	Zeile {}   ·   {} Segmente   ·   mm	Ligne {}   ·   {} segments   ·   mm
+Matehastighet: {} mm/min · {} s	Preview rate: {} mm/min · {} s	Vorschaugeschwindigkeit: {} mm/min · {} s	Vitesse d’aperçu : {} mm/min · {} s
+Hele banen {} mm · {} s	Total path {} mm · {} s	Gesamtweg {} mm · {} s	Trajectoire totale {} mm · {} s
+Ilgang {} mm · {} s  |  Mating {} mm · {} s	Rapid {} mm · {} s  |  Feed {} mm · {} s	Eilgang {} mm · {} s  |  Vorschub {} mm · {} s	Rapide {} mm · {} s  |  Avance {} mm · {} s
+{} · {} mm · {} s · hastighet {} mm/min	{} · {} mm · {} s · preview rate {} mm/min	{} · {} mm · {} s · Geschwindigkeit {} mm/min	{} · {} mm · {} s · vitesse {} mm/min
+{} / {} linjer passer	{} / {} matching lines	{} / {} passende Zeilen	{} / {} lignes correspondantes
+{} er åpnet. Lagre prosjektet for å beholde programmet.	Opened {}. Save the project to keep this program.	{} geöffnet. Projekt speichern, um das Programm zu behalten.	{} ouvert. Enregistrez le projet pour garder ce programme.
+{} går fra {} til {} mm. Ingen forskyvning i hele millimeter får plass innenfor {} mm vandring.	{} spans {} to {} mm. No whole-millimetre offset fits within {} mm of travel.	{} reicht von {} bis {} mm. Keine Verschiebung in ganzen Millimetern passt in {} mm Verfahrweg.	{} va de {} à {} mm. Aucun décalage en millimètres entiers ne tient dans {} mm de course.
+Enable fra PLS-en er av.	Enable from the PLC is off.	Enable von der SPS ist aus.	Enable de l’automate est inactif.
+Enable ble tatt bort. Fortsett når maskinen er klar.	Enable was removed. Resume when the machine is ready.	Enable wurde entzogen. Fortsetzen, wenn die Maschine bereit ist.	Enable a été retiré. Reprenez quand la machine est prête.
+Mateoverstyringen er 0 %.	The feed override is 0 %.	Der Vorschub-Override ist 0 %.	La correction d’avance est à 0 %.

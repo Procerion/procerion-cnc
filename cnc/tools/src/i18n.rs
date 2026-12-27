@@ -44,8 +44,12 @@ mod tests {
             if path.extension().is_none_or(|e| e != "rs") || path.ends_with("i18n.rs") {
                 continue;
             }
-            let text = std::fs::read_to_string(&path).unwrap();
-            for call in ["tr(\"", "format(\""] {
+            let mut text = std::fs::read_to_string(&path).unwrap();
+            // A long call has its text on the next line.
+            while let Some(at) = text.find("(\n").or_else(|| text.find("( ")) {
+                text.remove(at + 1);
+            }
+            for call in ["i18n::tr(\"", " tr(\"", "(tr(\"", "i18n::format(\"", " format(\"", "(format(\""] {
                 for (at, _) in text.match_indices(call) {
                     // `push_str("…")` is not a translation.
                     if text[..at].chars().next_back().is_some_and(|c| c.is_alphanumeric() || c == '_') {

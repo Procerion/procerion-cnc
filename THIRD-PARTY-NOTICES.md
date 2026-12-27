@@ -38,12 +38,12 @@ target in `scripts/third-party/about.toml`. Do not edit it by hand.
 
 Used by:
 
-- [ab_glyph 0.2.32](https://github.com/alexheretic/ab-glyph)
+- [ab_glyph 0.2.33](https://github.com/alexheretic/ab-glyph)
 - [ab_glyph_rasterizer 0.1.10](https://github.com/alexheretic/ab-glyph)
 - [accesskit_winit 0.23.1](https://github.com/AccessKit/accesskit)
 - [gl_generator 0.14.0](https://github.com/brendanzab/gl-rs/)
 - [khronos_api 3.1.0](https://github.com/brendanzab/gl-rs/)
-- [owned_ttf_parser 0.25.1](https://github.com/alexheretic/owned-ttf-parser)
+- [owned_ttf_parser 0.25.3](https://github.com/alexheretic/owned-ttf-parser)
 - [ryu 1.0.23](https://github.com/dtolnay/ryu)
 - [sync_wrapper 1.0.2](https://github.com/Actyx/sync_wrapper)
 
