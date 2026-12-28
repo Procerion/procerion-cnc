@@ -84,7 +84,7 @@ when the package:
   and shared memory), and
 - uses only the parts listed above under the MIT License, for example the crates
   `plc-runtime-client` (`crates/runtime`), `procerion-driver` (`crates/driver`)
-  and `procerion-i18n`, and the example in `examples/adapters/example-device`.
+  and `procerion-i18n`, and the examples in `examples/adapters/`.
 
 Keep the MIT notice of what you copy from those parts. Code copied from the
 rest of the repository, for example from the OpenPLC or Procerion adapters,
