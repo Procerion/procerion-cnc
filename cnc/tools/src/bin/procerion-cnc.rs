@@ -37,6 +37,7 @@ fn main() -> eframe::Result<()> {
             &title,
             eframe::NativeOptions {
                 viewport: egui::ViewportBuilder::default()
+                    .with_icon(procerion_ui::icon())
                     .with_inner_size([980.0, 820.0])
                     .with_min_inner_size([640.0, 480.0]),
                 ..Default::default()
@@ -64,6 +65,7 @@ fn main() -> eframe::Result<()> {
         &title,
         eframe::NativeOptions {
             viewport: egui::ViewportBuilder::default()
+                .with_icon(procerion_ui::icon())
                 .with_inner_size([1280.0, 860.0])
                 .with_min_inner_size([720.0, 520.0]),
             ..Default::default()

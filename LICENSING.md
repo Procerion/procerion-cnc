@@ -49,6 +49,9 @@ Procerion as the name of something else:
 - A changed version that you pass on needs a name of its own, and must not look as
   if it comes from the Procerion project or is approved by it. Passing on an
   unchanged version under its own name is fine.
+- The logo and the banner in `branding/` (and the icons made from them) stand for
+  the project in the same way: use them to point to Procerion, and put your own in
+  a changed version that you pass on (`scripts/brand-assets.mjs` makes the icons).
 - Package IDs starting with `org.procerion` belong to the project. Use one of your
   own, for example `com.yourcompany.product`.
 

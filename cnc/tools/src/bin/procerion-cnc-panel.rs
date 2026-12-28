@@ -1809,7 +1809,7 @@ fn main() -> eframe::Result {
     eframe::run_native(
         "Procerion CNC Panel",
         eframe::NativeOptions {
-            viewport: egui::ViewportBuilder::default().with_inner_size([1000., 720.]).with_min_inner_size([420., 400.]),
+            viewport: egui::ViewportBuilder::default().with_icon(procerion_ui::icon()).with_inner_size([1000., 720.]).with_min_inner_size([420., 400.]),
             ..Default::default()
         },
         Box::new(move |creation| {
