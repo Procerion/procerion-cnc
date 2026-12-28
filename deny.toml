@@ -37,8 +37,7 @@ ignore = [
 [licenses]
 version = 2
 confidence-threshold = 0.93
-# Licences that can be combined with the Sustainable Use License and the MIT
-# License of Procerion's own crates, and whose notices go in THIRD-PARTY-NOTICES.md.
+# Licences that can be combined with Procerion's own (MIT OR Apache-2.0), and whose notices go in THIRD-PARTY-NOTICES.md.
 allow = [
     "MIT",
     "MIT-0",
@@ -89,7 +88,7 @@ allow = ["MPL-2.0"]
 crate = "async-opcua-types"
 allow = ["MPL-2.0"]
 
-# Procerion's own crates (publish = false) are under LICENSE or LICENSE-MIT.
+# Procerion's own crates (publish = false) are under LICENSE-MIT or LICENSE-APACHE.
 [licenses.private]
 ignore = true
 

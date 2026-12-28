@@ -2,7 +2,7 @@
 name = "procerion-cnc-engine"
 version = "0.3.0"
 edition = "2021"
-license = "LicenseRef-Sustainable-Use-1.0"
+license = "MIT OR Apache-2.0"
 publish = false
 description = "The CNC engine: a process of its own beside the PLC runtime that plans the toolpath and moves the axes, with the runtime's permission"
 
@@ -15,7 +15,7 @@ name = "procerion-cnc-engine"
 path = "src/main.rs"
 
 [dependencies]
-plc-runtime-client = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.364" }
+plc-runtime-client = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.365" }
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }
 sha2 = "=0.10.9"

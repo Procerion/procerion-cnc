@@ -38,6 +38,6 @@ cnc/target/release/procerion-cnc-engine --simulate --listen 127.0.0.1:8765
 
 ## Licence
 
-Sustainable Use License 1.0 ([LICENSE](LICENSE)), as Logic Studio and the
-runtime; see [LICENSING.md](LICENSING.md). Contributions are welcome under the
-Harmony CLA ([CONTRIBUTING.md](CONTRIBUTING.md)).
+MIT ([LICENSE-MIT](LICENSE-MIT)) or Apache-2.0 ([LICENSE-APACHE](LICENSE-APACHE)), at
+your option, as Logic Studio and the runtime; see [LICENSING.md](LICENSING.md).
+Contributions are welcome under the same licences ([CONTRIBUTING.md](CONTRIBUTING.md)).

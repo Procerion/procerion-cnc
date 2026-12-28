@@ -2,7 +2,7 @@
 category = "motion"
 icon = "mill"
 publisher = "Procerion"
-license = "Sustainable Use License 1.0"
+license = "MIT OR Apache-2.0"
 homepage = "https://github.com/Procerion/procerion-cnc"
 studio = "0.999.321"
 summary = "CNC machining with the PLC: tool and panel for G-code, and a motion engine beside the runtime."

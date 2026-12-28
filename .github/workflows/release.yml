@@ -114,7 +114,7 @@ jobs:
           cd packages
           for package in */; do
             package="${package%/}"
-            version=$(sed -n 's/^version *= *"\(.*\)"/\1/p' "$package/package.toml" | head -n 1)
+            version=$(tr -d '\r' < "$package/package.toml" | sed -n 's/^version *= *"\(.*\)"/\1/p' | head -n 1)
             test -n "$version" || { echo "No version in $package"; exit 1; }
             zip -q -r -X "../dist/$package-$version.zip" "$package"
           done

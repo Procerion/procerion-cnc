@@ -2,27 +2,16 @@
 
 Thank you for wanting to contribute to Procerion.
 
-## The contributor licence agreement
+## Licence of your contribution
 
-Every contribution is made under the Harmony Individual Contributor License
-Agreement 1.0 with Option Five, in [CLA.md](CLA.md). You keep the copyright in
-your contribution. You give the project a licence to use it, and the project
-may license it under other licences as well, including the commercial licences
-described in [LICENSING.md](LICENSING.md). The project will always also make it
-available under the licence the repository used when you contributed it.
+Procerion is under the MIT License or the Apache License 2.0, at your option; the ST
+libraries, templates and examples are under the MIT License alone (see
+[LICENSING.md](LICENSING.md)). Unless you say otherwise, any contribution you submit
+on purpose for inclusion in Procerion is licensed in the same way, without any other
+terms or conditions. There is no agreement to sign, and you keep the copyright in
+your contribution.
 
-To agree, write this in the pull request (or in the first message with your
-contribution), with your name:
-
-> I have read the Harmony Individual Contributor License Agreement in CLA.md
-> and I agree to it for this and my later contributions to Procerion.
-> Name: …
-
-The date of that comment is the date you agree. You only need to do this once.
-
-If you contribute as part of your work, your employer must approve the
-agreement first (section 3 (c)). Ask in an issue if your employer wants to sign
-an entity version instead.
+If you contribute as part of your work, make sure your employer allows it.
 
 ## Code you do not own
 

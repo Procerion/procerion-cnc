@@ -1,111 +1,82 @@
 # Licensing
 
-Copyright (c) 2026 Roy Michelsen
+Copyright (c) 2026 Roy Michelsen and the Procerion contributors (https://github.com/Procerion)
 
-Procerion has one licence model for all of its parts:
+Procerion is open source. It is licensed under either of
 
-| Part | Licence | In short |
-| --- | --- | --- |
-| ST libraries | MIT License | Free use, modification and distribution. |
-| Procerion Runtime | Sustainable Use License 1.0 | Free for your own use. Integration in a commercial product needs a separate licence. |
-| Procerion Logic Studio | Sustainable Use License 1.0 | The same model as the runtime. |
-| Contributions | Harmony CLA 1.0, Option Five | Contributors keep their copyright. See [CONTRIBUTING.md](CONTRIBUTING.md). |
-| OEM and embedded distribution | Commercial OEM agreement | A separate commercial distribution agreement, made case by case. |
-| Project server and PAM | Proprietary licence | Not part of this repository. |
-| Support and maintenance | Commercial service agreement | |
+- the MIT License ([LICENSE-MIT](LICENSE-MIT)), or
+- the Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE)),
 
-The text of the Sustainable Use License is in [LICENSE](LICENSE), and the MIT
-License is in [LICENSE-MIT](LICENSE-MIT).
+at your option (`MIT OR Apache-2.0`). This is the licence of Procerion Logic
+Studio, the Procerion Runtime, the adapters, the bus drivers, the extensions, the
+CNC parts and the crates and scripts they share.
 
-## What is under the MIT License
+What is meant to be copied into your own projects is under the MIT License alone:
+the ST libraries (`libraries/`), the templates (`templates/`) and the examples
+(`examples/`, `crates/help/content/examples/`).
 
-These parts are under the MIT License, so that PLC programs, adapters and
-drivers can be written and distributed freely:
+Versions up to and including 0.999.364 were published with Studio, the runtime,
+the extensions and CNC under the Sustainable Use License 1.0. The licence here
+covers the source from version 0.999.365.
 
-- `libraries/`: the ST libraries.
-- `templates/`, `examples/` and `crates/help/content/examples/`: ST code and
-  projects meant to be copied into your own projects.
-- `crates/procerion-runtime/abi/`: the program interface, the standard
-  function header and the glue code. They are compiled into your PLC program
-  together with the STruC++ runtime headers, whose GPL runtime library
-  exception needs a GPL-compatible licence for this code.
-- The build scripts that run in the same Node process as the STruC++ compiler:
-  `scripts/compile-openplc.mjs`, `compiler-diagnostics.mjs`, `gvl-locations.mjs`,
-  `iec-standard-library.mjs`, `openplc-configuration.mjs`, `st-rewrite.mjs`,
-  `st-source-scan.mjs`, `st-language-service.mjs` and `iec-probes.mjs`. STruC++
-  is GPL-3.0, so code loaded together with it needs a GPL-compatible licence.
-  Studio and the runtime only start these scripts as separate processes.
-- `crates/runtime/` and `docs/plugin-api/`: the plugin API (client, types and
-  JSON schemas) for runtime adapters, compilers and tools, with
-  `crates/i18n/`, the translation crate it uses.
-- `crates/driver/`: the contract for bus drivers.
-- `crates/bus/` and `docs/bus/`: the signal bus format.
-- `crates/wago-dal/`: the binding to WAGO's device abstraction layer.
-- `crates/studio/src/visu_preview.html`: the web page Studio exports for an HMI
-  and the HMI gateway serves.
-- `crates/codegen/` (procerion-codegen): the models of the graphical languages
-  and the Structured Text Studio generates from them, with the ST lexer they
-  share with Studio's language services. They are part of the compilation the
-  STruC++ Runtime Library Exception looks at, so they depend on no crate under
-  the Sustainable Use License. The editors stay in Studio. So far SFC, FBD (its
-  model, the pin values and module ports it uses, and its generator) and
-  Ladder (its model, the function block boxes and its generator) are there, and
-  so are the ST of the alarm configuration and the declarations Studio puts into
-  a program (the control variables of recipes and data sources, and what "Insert
-  into Main" adds for KNX and the I/O addresses). So are the task configuration (the
-  CONFIGURATION with its TASKs) and the assembly of the build source (the marked
-  parts, with methods and properties put inside their blocks).
-- The runtime's build steps between the ST source and the C++ compiler:
-  `crates/procerion-runtime/src/toolchain.rs` (runs STruC++, writes the glue
-  code, adjusts the generated header) and `src/std_calls.rs` (rewrites calls
-  of standard functions). They are part of the compilation the STruC++ Runtime
-  Library Exception looks at (below).
-- Code that Studio or the runtime's tool chain generates into your PLC program
-  or project, such as structured text made from FBD, Ladder, SFC, alarms and
-  recipes, and the glue code written into the build folder.
+## What you may do
 
-Everything else in this repository is under the Sustainable Use License.
+You may use, change and pass on Procerion, also in a commercial or closed
+product and on hardware you sell, without asking and without paying. The licences
+ask for one thing in return: **keep the copyright line and the licence text** in
+every copy, in source and in binary form. For a product, that is usually a file
+with the licences of its parts, or a page such as About → Licences. Keep the line
+whole, with the name and the address:
+
+> Copyright (c) 2026 Roy Michelsen and the Procerion contributors (https://github.com/Procerion)
+
+If you use Procerion under the Apache License, pass on the text of
+[NOTICE](NOTICE) as well, and mark the files you have changed.
+
+## A request: mention Procerion
+
+If you build a product on Procerion, we would be glad if you said so where your
+users see it, for example "Based on Procerion (https://github.com/Procerion)" in
+the About window or the manual. This is a request, not a condition of the licence.
+
+## The name
+
+The licences cover the code, not the name. Neither gives a right to use the name
+Procerion as the name of something else:
+
+- You may say truthfully that your product is "based on Procerion", "made with
+  Procerion" or "for Procerion".
+- A changed version that you pass on needs a name of its own, and must not look as
+  if it comes from the Procerion project or is approved by it. Passing on an
+  unchanged version under its own name is fine.
+- Package IDs starting with `org.procerion` belong to the project. Use one of your
+  own, for example `com.yourcompany.product`.
+
+The runtime takes updates, and Studio its catalog of extensions, only when they are
+signed with a key it trusts. A version of your own should have keys of its own
+(`crates/procerion-runtime/update-keys.pub`).
 
 ## Your own work
 
-Your PLC programs, projects, HMI designs and the files Studio makes from them
-are yours. Using Studio or the runtime to make them does not put them under
-the Sustainable Use License.
+Your PLC programs, projects, HMI designs and the files Studio makes from them are
+yours, under the terms you choose. That includes the Structured Text Studio makes
+from FBD, Ladder, SFC, alarms and recipes. The runtime's glue code and standard
+function header (`crates/procerion-runtime/abi/`) are compiled into a program for
+the Procerion Runtime; for a compiled program you need not add a notice for them.
 
-## Your own extensions
+A package you make for Procerion (a runtime adapter, compiler, device adapter, bus
+driver or tool) is yours as well, and you choose its licence, open or closed, free
+or paid. Keep the notice of what you copy from this repository.
 
-A package you make for Procerion (a runtime adapter, compiler, device adapter,
-bus driver or tool, with its device descriptions, libraries and help pages) is
-yours, and you choose its licence, open or closed, free or paid. This holds
-when the package:
+## Contributions
 
-- talks to Studio or the runtime only through the plugin API or the bus driver
-  contract, as its own process (JSON-RPC over stdio, or the driver's JSON lines
-  and shared memory), and
-- uses only the parts listed above under the MIT License, for example the crates
-  `plc-runtime-client` (`crates/runtime`), `procerion-driver` (`crates/driver`)
-  and `procerion-i18n`, and the examples in `examples/adapters/`.
+Contributions come in under the same licences, without a separate agreement; see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
-Keep the MIT notice of what you copy from those parts. Code copied from the
-rest of the repository, for example from the OpenPLC or Procerion adapters,
-the bus drivers or Studio, stays under the Sustainable Use License, so read
-those for understanding rather than as a template.
+## What is not here
 
-Do not present your package as coming from the Procerion project, and give it
-a package ID of your own (for example `com.yourcompany.product`), not one
-starting with `org.procerion`. Saying that it is "for Procerion" is fine.
-
-## What the Sustainable Use License allows
-
-- Using and changing Studio and the runtime for your own internal business
-  purposes, or for non-commercial or personal use.
-- Running the runtime on your own PLCs, in your own plant or lab.
-- Passing the software on free of charge for non-commercial purposes, with
-  the licence text and notices unchanged.
-
-Selling the runtime or Studio as part of a product, shipping the runtime on
-hardware you sell (OEM and embedded distribution), or offering it as a paid
-service needs a separate commercial licence.
+A project server and access management for plants are planned as separate products
+with licences of their own. They are not part of this repository.
 
 ## Third-party components
 
@@ -122,15 +93,16 @@ way to get its source (the tag in https://github.com/Autonomy-Logic/STruCpp).
 
 The exception lets a PLC program built with STruC++ be passed on under terms
 of your choice when every tool that turns its code into machine code is
-GPL-compatible. Procerion builds with STruC++, the MIT-licensed scripts and
-build steps above, and Zig (Clang and libc++, under MIT and Apache-2.0 with
-the LLVM exception), on Windows as well as for the PFC200, or g++ on Linux.
-Autonomy Logic, who maintain STruC++, said in December 2026 that STruC++ is to
-be treated like GCC: what it generates is not subject to the GPL, and whether a
-particular compilation process and toolchain meet every licence involved is for
-your own legal counsel to judge. Visual C++ is proprietary, so Procerion does
-not depend on it: it is used only when `PROCERION_VCVARS` is set. Check with
-your own counsel before you pass on a program built with it.
+GPL-compatible. Procerion builds with STruC++, its own scripts and build steps
+(MIT or Apache-2.0, both compatible with GPL-3.0), and Zig (Clang and libc++,
+under MIT and Apache-2.0 with the LLVM exception), on Windows as well as for the
+PFC200, or g++ on Linux. Autonomy Logic, who maintain STruC++, said in December
+2026 that STruC++ is to be treated like GCC: what it generates is not subject to
+the GPL, and whether a particular compilation process and toolchain meet every
+licence involved is for your own legal counsel to judge. Visual C++ is
+proprietary, so Procerion does not depend on it: it is used only when
+`PROCERION_VCVARS` is set. Check with your own counsel before you pass on a
+program built with it.
 
 The OPC UA server `procerion-opcua` is built on async-opcua, under the Mozilla
 Public License 2.0, a file-level copyleft: Procerion uses those files

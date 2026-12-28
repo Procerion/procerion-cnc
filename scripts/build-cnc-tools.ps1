@@ -51,7 +51,7 @@ try {
         Copy-Item -LiteralPath (Join-Path $projectRoot "cnc/target/$target/release/procerion-cnc-engine") -Destination (Join-Path $arm 'procerion-cnc-engine') -Force
     }
     # Procerion's licences and the notices of the third-party parts go with the package.
-    foreach ($file in 'LICENSE', 'LICENSE-MIT', 'THIRD-PARTY-NOTICES.md') {
+    foreach ($file in 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'THIRD-PARTY-NOTICES.md') {
         Copy-Item -LiteralPath (Join-Path $projectRoot $file) -Destination (Join-Path $bin $file) -Force
     }
     Write-Output "The CNC package is built: $bin"
