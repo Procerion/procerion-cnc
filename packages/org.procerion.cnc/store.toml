@@ -1,0 +1,17 @@
+# What Studio's extension page tells about the package (docs/WRITING-AN-EXTENSION.md).
+category = "motion"
+icon = "mill"
+publisher = "Procerion"
+license = "Sustainable Use License 1.0"
+homepage = "https://github.com/Procerion/procerion-cnc"
+studio = "0.999.321"
+summary = "CNC machining with the PLC: tool and panel for G-code, and a motion engine beside the runtime."
+
+[i18n.nb]
+summary = "CNC-maskinering med PLS-en: verktøy og panel for G-kode, og en bevegelsesmotor ved siden av runtimen."
+
+[i18n.de]
+summary = "CNC-Bearbeitung mit der SPS: Werkzeug und Panel für G-Code und ein Bewegungskern neben der Laufzeit."
+
+[i18n.fr]
+summary = "Usinage CNC avec l’automate : outil et panneau pour le G-code, et un moteur de mouvement à côté du runtime."

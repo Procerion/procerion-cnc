@@ -21,10 +21,10 @@ path = "src/bin/procerion-cnc-panel.rs"
 [dependencies]
 procerion-gcode = { path = "../gcode" }
 procerion-cnc-engine = { path = "../engine" }
-procerion-i18n = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.363", features = ["egui"] }
-procerion-ui = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.363" }
-plc-runtime-client = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.363" }
-plc-studio = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.363" }
+procerion-i18n = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.364", features = ["egui"] }
+procerion-ui = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.364" }
+plc-runtime-client = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.364" }
+plc-studio = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.364" }
 eframe = "=0.31.1"
 rfd = "=0.17.2"
 serde = { version = "=1.0.230", features = ["derive"] }
@@ -39,4 +39,4 @@ windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Devi
 libc = "=0.2.191"
 
 [dev-dependencies]
-procerion-ui = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.363", features = ["preview"] }
+procerion-ui = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.364", features = ["preview"] }
