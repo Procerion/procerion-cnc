@@ -3133,8 +3133,8 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 
-- [zbus 5.19.2](https://github.com/z-galaxy/zbus/)
-- [zbus_macros 5.19.2](https://github.com/z-galaxy/zbus/)
+- [zbus 5.19.3](https://github.com/z-galaxy/zbus/)
+- [zbus_macros 5.19.3](https://github.com/z-galaxy/zbus/)
 - [zbus_names 4.3.5](https://github.com/z-galaxy/zbus/)
 - [zbus_xml 5.2.1](https://github.com/z-galaxy/zbus/)
 - [zvariant 5.15.2](https://github.com/z-galaxy/zbus/)
