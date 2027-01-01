@@ -19,18 +19,9 @@ version = 2
 yanked = "deny"
 unused-ignored-advisory = "allow"
 ignore = [
-    # quick-xml 0.30 comes with eframe 0.31 on Linux (accesskit_unix -> atspi -> zbus_xml) and reads the
-    # D-Bus interface descriptions of the accessibility bus, not files from users. It goes when egui is
-    # upgraded (egui is pinned to 0.31.1). Procerion itself reads XML with quick-xml 0.41.
-    { id = "RUSTSEC-2026-0194", reason = "quick-xml 0.30 only in eframe 0.31 accessibility on Linux" },
-    { id = "RUSTSEC-2026-0195", reason = "quick-xml 0.30 only in eframe 0.31 accessibility on Linux" },
     # rsa 0.9 (through async-opcua-crypto in procerion-opcua) has a timing side channel in RSA decryption
     # (Marvin) and no fixed release yet. The OPC UA server decrypts with its own key only when a secure channel
     # opens (a few times per client connection, not per message); replace it when rsa or async-opcua has a fix.
-    # zbus 4.4 comes with eframe 0.31 on Linux too (accesskit_unix, atspi). A local user can make Studio's
-    # connection to the accessibility bus stop answering; nothing else goes over it, and the PLC runtime
-    # does not have zbus. Fixed in zbus 6.9, which needs a newer egui: remove this with the egui upgrade.
-    { id = "RUSTSEC-2026-0724", reason = "zbus 4.4 only in eframe 0.31 accessibility on Linux; goes with the egui upgrade" },
     { id = "RUSTSEC-2023-0071", reason = "rsa 0.9 in the OPC UA server; no fixed release yet, decryption only when a secure channel opens" },
 ]
 

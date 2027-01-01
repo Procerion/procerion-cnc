@@ -84,7 +84,7 @@ fn main() -> eframe::Result<()> {
 struct Failed(String);
 
 impl Failed {
-    fn frame(&self, ctx: &egui::Context) {
+    fn frame(&self, ctx: &mut egui::Ui) {
         procerion_ui::follow(ctx);
         let page = egui::Frame::new().fill(theme::editor()).inner_margin(16);
         egui::CentralPanel::default().frame(page).show(ctx, |ui| {
@@ -94,7 +94,7 @@ impl Failed {
 }
 
 impl eframe::App for Failed {
-    fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
+    fn ui(&mut self, ctx: &mut egui::Ui, _: &mut eframe::Frame) {
         self.frame(ctx);
     }
 }
@@ -235,7 +235,7 @@ impl Tool {
     }
 
     /// One frame of the window.
-    fn frame(&mut self, ctx: &egui::Context) {
+    fn frame(&mut self, ctx: &mut egui::Ui) {
         let name = self.config.name.clone();
         let top = procerion_ui::tool::Top {
             title: &name,
@@ -329,7 +329,7 @@ fn without_nulls(value: serde_json::Value) -> serde_json::Value {
 }
 
 impl eframe::App for Tool {
-    fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
+    fn ui(&mut self, ctx: &mut egui::Ui, _: &mut eframe::Frame) {
         self.look_at_the_folder(ctx);
         let before = self.config.clone();
         self.frame(ctx);

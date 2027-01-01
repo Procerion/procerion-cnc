@@ -1,6 +1,6 @@
 [package]
 name = "procerion-cnc-engine"
-version = "0.3.0"
+version = "0.3.1"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 publish = false
@@ -15,7 +15,7 @@ name = "procerion-cnc-engine"
 path = "src/main.rs"
 
 [dependencies]
-plc-runtime-client = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.367" }
+plc-runtime-client = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.386" }
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }
 sha2 = "=0.10.9"

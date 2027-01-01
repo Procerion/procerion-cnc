@@ -1,6 +1,6 @@
 [package]
 name = "procerion-cnc-tools"
-version = "0.3.0"
+version = "0.3.1"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 publish = false
@@ -21,11 +21,11 @@ path = "src/bin/procerion-cnc-panel.rs"
 [dependencies]
 procerion-gcode = { path = "../gcode" }
 procerion-cnc-engine = { path = "../engine" }
-procerion-i18n = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.367", features = ["egui"] }
-procerion-ui = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.367" }
-plc-runtime-client = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.367" }
-plc-studio = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.367" }
-eframe = "=0.31.1"
+procerion-i18n = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.386", features = ["egui"] }
+procerion-ui = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.386" }
+plc-runtime-client = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.386" }
+plc-studio = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.386" }
+eframe = { version = "=0.38.1", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "links", "system_fonts", "wayland", "x11"] }
 rfd = "=0.17.2"
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }
@@ -39,4 +39,4 @@ windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Devi
 libc = "=0.2.191"
 
 [dev-dependencies]
-procerion-ui = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.367", features = ["preview"] }
+procerion-ui = { git = "https://github.com/Procerion/procerion.git", tag = "v0.999.386", features = ["preview"] }

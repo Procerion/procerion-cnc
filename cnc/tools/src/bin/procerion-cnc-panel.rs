@@ -1025,7 +1025,7 @@ impl Live {
                     .add(
                         procerion_ui::field(&mut self.endpoint)
                             .hint_text(procerion_ui::hint("https://192.168.1.10:8443"))
-                            .desired_width(300.),
+                            .desired_width(312.),
                     )
                     .changed()
                 {
@@ -1034,13 +1034,13 @@ impl Live {
                 }
                 ui.end_row();
                 procerion_ui::column(ui, tr("Username"));
-                if ui.add(procerion_ui::field(&mut self.username).desired_width(300.)).changed() {
+                if ui.add(procerion_ui::field(&mut self.username).desired_width(312.)).changed() {
                     self.saved_profile = None;
                     self.password.clear();
                 }
                 ui.end_row();
                 procerion_ui::column(ui, tr("Password"));
-                ui.add(procerion_ui::field(&mut self.password).password(true).desired_width(300.));
+                ui.add(procerion_ui::field(&mut self.password).password(true).desired_width(312.));
                 ui.end_row();
                 procerion_ui::column(ui, tr("CA certificate"));
                 ui.horizontal(|ui| {
@@ -1527,7 +1527,7 @@ fn show_cards(ui: &mut egui::Ui, cards: &[(&str, String, &str)]) {
 }
 
 impl eframe::App for Panel {
-    fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
+    fn ui(&mut self, ctx: &mut egui::Ui, _: &mut eframe::Frame) {
         let now = Instant::now();
         self.simulation.update(ctx);
         if let Some(events) = self.pendant.pendant.as_ref().map(Pendant::events) {
@@ -1554,13 +1554,13 @@ impl eframe::App for Panel {
 
 impl Panel {
     /// One frame of the window.
-    fn frame(&mut self, ctx: &egui::Context, now: Instant) {
+    fn frame(&mut self, ctx: &mut egui::Ui, now: Instant) {
         procerion_ui::follow(ctx);
         let bar = |vertical| {
             egui::Frame::new().fill(theme::panel()).inner_margin(egui::Margin::symmetric(14, vertical))
         };
-        egui::TopBottomPanel::top("cnc-panel-top").frame(bar(8)).show(ctx, |ui| self.commands(ctx, ui));
-        egui::TopBottomPanel::bottom("cnc-panel-status").frame(bar(4)).show(ctx, |ui| {
+        egui::Panel::top("cnc-panel-top").frame(bar(8)).show(ctx, |ui| self.commands(ui));
+        egui::Panel::bottom("cnc-panel-status").frame(bar(4)).show(ctx, |ui| {
             ui.horizontal_wrapped(|ui| {
                 let source = if self.simulation.visible() {
                     if self.simulation.network_address.trim().is_empty() {
@@ -1590,7 +1590,7 @@ impl Panel {
     }
 
     /// The title and the panel's commands.
-    fn commands(&mut self, ctx: &egui::Context, ui: &mut egui::Ui) {
+    fn commands(&mut self, ui: &mut egui::Ui) {
         ui.horizontal_wrapped(|ui| {
             let (rect, _) = ui.allocate_exact_size(egui::vec2(26., 44.), egui::Sense::hover());
             theme::mill(ui.painter(), egui::Rect::from_center_size(rect.center(), egui::vec2(24., 24.)));
@@ -1621,12 +1621,12 @@ impl Panel {
                     self.open_screen_file();
                 }
                 let button = egui::Button::new(tr("Simulation connection")).min_size(egui::vec2(112., 44.));
-                egui::menu::menu_custom_button(ui, button, |ui| {
+                procerion_ui::menu::from_button(ui, button, |ui| {
                     procerion_ui::column(ui, tr("TCP address of the CNC runtime"));
                     ui.add(
                         procerion_ui::field(&mut self.simulation.network_address)
                             .hint_text(procerion_ui::hint("127.0.0.1:8765"))
-                            .desired_width(240.),
+                            .desired_width(252.),
                     );
                     procerion_ui::note(ui, tr("Empty: a simulation on this computer."));
                 });
@@ -1634,7 +1634,7 @@ impl Panel {
             let label = if self.fullscreen { tr("Exit fullscreen") } else { tr("Fullscreen") };
             if touch(ui, true, label, false) {
                 self.fullscreen = !self.fullscreen;
-                ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.fullscreen));
+                ui.ctx().send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.fullscreen));
             }
         });
     }

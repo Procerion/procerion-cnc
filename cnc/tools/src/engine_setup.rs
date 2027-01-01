@@ -242,7 +242,7 @@ impl Window {
         let config = &mut self.config;
         egui::Grid::new("cnc-engine-settings").num_columns(2).spacing([16., 6.]).show(ui, |ui| {
             procerion_ui::column(ui, tr("Job port"));
-            changed |= ui.add(procerion_ui::field(&mut config.listen).desired_width(180.)).changed();
+            changed |= ui.add(procerion_ui::field(&mut config.listen).desired_width(192.)).changed();
             ui.end_row();
             procerion_ui::column(ui, tr("Motion cycle"));
             changed |= ui.add(egui::DragValue::new(&mut config.cycle_ms).range(1..=50).suffix(" ms")).changed();
@@ -354,7 +354,7 @@ impl Window {
 
 impl Window {
     /// One frame of the window.
-    pub fn frame(&mut self, ctx: &egui::Context) {
+    pub fn frame(&mut self, ctx: &mut egui::Ui) {
         let device = self.device.clone();
         let top = procerion_ui::tool::Top {
             title: tr("CNC engine on the PLC"),
@@ -413,7 +413,7 @@ impl Window {
 }
 
 impl eframe::App for Window {
-    fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
+    fn ui(&mut self, ctx: &mut egui::Ui, _: &mut eframe::Frame) {
         if self.checked.elapsed() >= Duration::from_millis(500) {
             self.checked = Instant::now();
             if !self.folder.is_dir() {

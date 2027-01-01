@@ -315,7 +315,7 @@ pub fn setup(ui: &mut egui::Ui, config: &mut Configuration, step: usize) {
                         if ui
                             .interact(
                                 frame.response.rect,
-                                ui.id().with(format!("machine-{machine:?}")),
+                                ui.scope_id().with(format!("machine-{machine:?}")),
                                 egui::Sense::click(),
                             )
                             .on_hover_cursor(egui::CursorIcon::PointingHand)
@@ -395,7 +395,7 @@ pub fn setup(ui: &mut egui::Ui, config: &mut Configuration, step: usize) {
                         mini_preview(ui, style);
                     });
                     if ui
-                        .interact(frame.response.rect, ui.id().with(title), egui::Sense::click())
+                        .interact(frame.response.rect, ui.scope_id().with(title), egui::Sense::click())
                         .on_hover_cursor(egui::CursorIcon::PointingHand)
                         .clicked()
                     {
@@ -902,7 +902,6 @@ fn toolpath(
             let scroll = input.smooth_scroll_delta.y;
             // The canvas owns wheel gestures while hovered; do not scroll the surrounding editor.
             input.smooth_scroll_delta = Vec2::ZERO;
-            input.raw_scroll_delta = Vec2::ZERO;
             scroll
         });
         if scroll != 0. {
@@ -1538,7 +1537,7 @@ impl Preview {
             if let Some(screen) = &mut config.operator_panel {
                 egui::Grid::new("cnc-visu-fields").num_columns(2).spacing([16., 6.]).show(ui, |ui| {
                     procerion_ui::column(ui, crate::i18n::tr("Panel title"));
-                    ui.add(procerion_ui::field(&mut screen.title).char_limit(100).desired_width(260.));
+                    ui.add(procerion_ui::field(&mut screen.title).char_limit(100).desired_width(272.));
                     ui.end_row();
                 for (index, binding) in screen.positions.iter_mut().enumerate() {
                         procerion_ui::column(ui, &crate::i18n::format("DRO field {}", &[&(index + 1).to_string()]));
@@ -1569,7 +1568,7 @@ impl Preview {
                         egui::Grid::new("cnc-watch-bindings").show(ui, |ui| {
                             for (label, field) in crate::visu::WatchBindings::LABELS.into_iter().zip(fields) {
                                 procerion_ui::column(ui, crate::i18n::tr(label));
-                                ui.add(procerion_ui::field(field).char_limit(256).desired_width(260.));
+                                ui.add(procerion_ui::field(field).char_limit(256).desired_width(272.));
                                 ui.end_row();
                             }
                         });
@@ -1688,7 +1687,7 @@ impl Preview {
                     .add(
                         procerion_ui::field(&mut self.search)
                             .hint_text(procerion_ui::hint(crate::i18n::tr("Find a command, coordinate or comment…")))
-                            .desired_width(230.)
+                            .desired_width(242.)
                             .char_limit(128),
                     )
                     .changed();
@@ -1751,7 +1750,7 @@ impl Preview {
                 let field = ui.add(
                     procerion_ui::field(&mut self.goto_line)
                         .hint_text(procerion_ui::hint(crate::i18n::tr("Line number")))
-                        .desired_width(92.)
+                        .desired_width(104.)
                         .char_limit(8),
                 );
                 let line = self
@@ -1782,10 +1781,10 @@ impl Preview {
             });
             if self.editing {
                 let font = egui::TextStyle::Monospace.resolve(ui.style());
-                let mut layouter = |ui: &egui::Ui, source: &str, width: f32| {
-                    let mut job = highlight_code(source, font.clone());
+                let mut layouter = |ui: &egui::Ui, source: &dyn egui::TextBuffer, width: f32| {
+                    let mut job = highlight_code(source.as_str(), font.clone());
                     job.wrap.max_width = width;
-                    ui.fonts(|fonts| fonts.layout_job(job))
+                    ui.fonts_mut(|fonts| fonts.layout_job(job))
                 };
                 let jump = self.jump_line.take();
                 let gutter_width = (line_count.to_string().len() as f32 + 2.) * font.size;
@@ -1807,7 +1806,7 @@ impl Preview {
                             let mut first_row = true;
                             for row in &edit.galley.rows {
                                 let y = edit.galley_pos.y + row.min_y();
-                                if first_row && y + row.rect.height() >= ui.clip_rect().top() {
+                                if first_row && y + row.size.y >= ui.clip_rect().top() {
                                     if y > ui.clip_rect().bottom() {
                                         break;
                                     }
@@ -1823,7 +1822,7 @@ impl Preview {
                                 line += usize::from(first_row);
                             }
                             if let Some(line) = jump {
-                                let index = config
+                                let index: usize = config
                                     .program
                                     .split_inclusive('\n')
                                     .take(line.saturating_sub(1))
@@ -1837,7 +1836,7 @@ impl Preview {
                                 edit.response.request_focus();
                                 let caret = edit
                                     .galley
-                                    .pos_from_ccursor(cursor)
+                                    .pos_from_cursor(cursor)
                                     .translate(edit.galley_pos.to_vec2());
                                 ui.scroll_to_rect(caret, Some(egui::Align::Center));
                             }
@@ -2201,7 +2200,7 @@ mod tests {
                 let mut config = Configuration::for_machine(machine);
                 let mut state = Preview::default();
                 for step in 0..4 {
-                    let _ = ctx.run(
+                    let _ = procerion_ui::preview::run(&ctx, 
                         egui::RawInput {
                             screen_rect: Some(egui::Rect::from_min_size(
                                 egui::Pos2::ZERO,
@@ -2218,7 +2217,7 @@ mod tests {
                 }
                 for style in [Visu::Standard, Visu::Compact] {
                     config.visu = style;
-                    let _ = ctx.run(
+                    let _ = procerion_ui::preview::run(&ctx, 
                         egui::RawInput {
                             screen_rect: Some(egui::Rect::from_min_size(
                                 egui::Pos2::ZERO,
@@ -2295,7 +2294,7 @@ mod tests {
             let restored: String = job
                 .sections
                 .iter()
-                .map(|section| &job.text[section.byte_range.clone()])
+                .map(|section| &job.text[section.byte_range.start.0..section.byte_range.end.0])
                 .collect();
             assert_eq!(restored, source);
         }
@@ -2473,7 +2472,7 @@ mod tests {
         let original = config.clone();
         let mut state = Preview::default();
         state.editing = true;
-        let output = ctx.run(
+        let output = procerion_ui::preview::run(&ctx, 
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
